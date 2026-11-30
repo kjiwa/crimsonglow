@@ -13,6 +13,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 readonly ROOT
 ALPS_URL="https://github.com/migadu/alps"
 readonly ALPS_URL
+FIRST_LOAD_ASSETS=6
+readonly FIRST_LOAD_ASSETS
 
 _checkout_alps() {
   _checkout_alps_dir="$1"
@@ -27,7 +29,17 @@ _site_title() {
 }
 
 _build_frontend() {
-  (cd "$1/frontend" && npm ci --silent && npm run build --silent)
+  cp "$ROOT/webmail/vite.config.mjs" "$1/frontend/vite.crimsonglow.config.mjs"
+  (cd "$1/frontend" && npm ci --silent &&
+    npm run build --silent -- --config vite.crimsonglow.config.mjs)
+}
+
+# The page asks for these all at once; see webmail/vite.config.mjs.
+_check_first_load() {
+  _check_first_load_count=$(grep -cE '(src|href)="/assets/' "$1/frontend/dist/index.html") ||
+    die "index.html names no assets under /assets/"
+  [ "$_check_first_load_count" -le "$FIRST_LOAD_ASSETS" ] ||
+    die "first load asks for $_check_first_load_count assets; the limit is $FIRST_LOAD_ASSETS"
 }
 
 _test_plugins() {
@@ -60,6 +72,7 @@ main() {
   node "$ROOT/webmail/paths.mjs" "$_main_alps"
   node "$ROOT/webmail/plugins.mjs" "$_main_alps"
   _build_frontend "$_main_alps"
+  _check_first_load "$_main_alps"
   _test_plugins "$_main_alps"
   _build_binary "$_main_alps" "$_main_stage/alps"
   cp "$ROOT/webmail/run.sh" "$_main_stage/run.sh"
