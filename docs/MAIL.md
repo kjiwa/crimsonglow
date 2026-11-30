@@ -23,7 +23,8 @@ title and logo, from the site's design tokens
 segments, because API Gateway decodes the path once more than Alps expects and names containing
 `/`, such as `[Gmail]/All Mail`, would otherwise 404.
 [`webmail/vite.config.mjs`](../webmail/vite.config.mjs) merges the chunks the browser fetches
-together, and the build fails if the page itself asks for more than a few assets.
+together, and the build fails if the page itself asks for more than a few assets, or if the
+frontend names an absolute path to a file its build lacks.
 
 [`webmail/plugins.mjs`](../webmail/plugins.mjs) copies [`webmail/plugins/`](../webmail/plugins), the
 DMARC plugin (see [DMARC](#dmarc)), into the tree and registers it; the build runs its Go tests

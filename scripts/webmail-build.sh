@@ -42,6 +42,22 @@ _check_first_load() {
     die "first load asks for $_check_first_load_count assets; the limit is $FIRST_LOAD_ASSETS"
 }
 
+# theme.mjs deletes files that Alps' code may still name.
+_check_static_paths() {
+  _check_static_paths_dist="$1/frontend/dist"
+  _check_static_paths_found=$(grep -ohE "[\"'\`(]/[A-Za-z0-9._-][A-Za-z0-9._/-]*\.[A-Za-z0-9]+[\"'\`)?#]" \
+    "$_check_static_paths_dist/index.html" "$_check_static_paths_dist"/assets/*.js \
+    "$_check_static_paths_dist"/assets/*.css) ||
+    die "cannot collect file paths from the built frontend"
+  _check_static_paths_missing=""
+  for _check_static_paths_path in $(echo "$_check_static_paths_found" | sed 's/^.//;s/.$//' | sort -u); do
+    [ -f "$_check_static_paths_dist$_check_static_paths_path" ] ||
+      _check_static_paths_missing="$_check_static_paths_missing $_check_static_paths_path"
+  done
+  [ -z "$_check_static_paths_missing" ] ||
+    die "the build names files it lacks:$_check_static_paths_missing"
+}
+
 _test_plugins() {
   (cd "$1" && go test ./plugins/dmarc/)
 }
@@ -73,6 +89,7 @@ main() {
   node "$ROOT/webmail/plugins.mjs" "$_main_alps"
   _build_frontend "$_main_alps"
   _check_first_load "$_main_alps"
+  _check_static_paths "$_main_alps"
   _test_plugins "$_main_alps"
   _build_binary "$_main_alps" "$_main_stage/alps"
   cp "$ROOT/webmail/run.sh" "$_main_stage/run.sh"

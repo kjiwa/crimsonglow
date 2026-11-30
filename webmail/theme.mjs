@@ -167,3 +167,11 @@ for (const name of [
   rmSync(join(alpsDir, "frontend/public", name));
 }
 copyFileSync(faviconPath, join(alpsDir, "frontend/public/favicon.svg"));
+
+// Alps' code names two of the deleted files; the favicon stands in for both.
+edit("frontend/src/pages/mailbox-page.ts", (text) =>
+  replaceOnce(text, /'\/apple-touch-icon\.png'/, "'/favicon.svg'"),
+);
+edit("frontend/src/components/app-root.ts", (text) =>
+  replaceOnce(text, /'\/site\.webmanifest'/, "'/favicon.svg'"),
+);
