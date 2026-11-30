@@ -4,6 +4,9 @@ login_key = "${login_key}"
 trusted_origins = ["https://${host}"]
 trusted_proxies = ["127.0.0.1/32"]
 temp_dir = "/tmp"
+# Lambda serves one request at a time in each environment, so a second mail
+# connection per session cannot work beside the first.
+background_connection = false
 
 [webauthn]
 rpid = "${host}"
@@ -24,9 +27,6 @@ server = "smtps://smtp.migadu.com:465"
 enabled = true
 
 [plugin.gpg]
-enabled = true
-
-[plugin.password]
 enabled = true
 
 [plugin.caldav]

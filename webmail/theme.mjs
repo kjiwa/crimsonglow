@@ -83,7 +83,7 @@ const setBundleColors = (text, id, values) => {
 };
 
 edit("frontend/src/store/themes.ts", (text) =>
-  setBundleColors(setBundleColors(text, "default-light", colors(light, false)), "default-dark", colors(dark, true)),
+  setBundleColors(setBundleColors(text, "alps-light", colors(light, false)), "alps-dark", colors(dark, true)),
 );
 
 // The site's @font-face rules move to Alps' own /fonts/ path, which Vite copies from
@@ -125,10 +125,10 @@ edit("frontend/index.html", (text) => {
 });
 
 edit("frontend/src/pages/login-page.ts", (text) =>
-  replaceOnce(text, /title="Alps"/, `title="${title}"`),
+  replaceOnce(text, /(<alps-auth-card\s+)branded/, `$1branded\n        title="${title}"`),
 );
 edit("frontend/src/components/app-header.ts", (text) =>
-  replaceOnce(text, /title="Alps"/, `title="${title}"`),
+  replaceOnce(text, /<div class="logo">/, `<div class="logo" title="${title}">`),
 );
 
 // The favicon becomes the "edelweiss" logo symbol. Its ids are prefixed so they
