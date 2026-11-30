@@ -36,7 +36,8 @@ _build_frontend() {
 
 # The page asks for these all at once; see webmail/vite.config.mjs.
 _check_first_load() {
-  _check_first_load_count=$(grep -cE '(src|href)="/assets/' "$1/frontend/dist/index.html")
+  _check_first_load_count=$(grep -cE '(src|href)="/assets/' "$1/frontend/dist/index.html") ||
+    die "index.html names no assets under /assets/"
   [ "$_check_first_load_count" -le "$FIRST_LOAD_ASSETS" ] ||
     die "first load asks for $_check_first_load_count assets; the limit is $FIRST_LOAD_ASSETS"
 }
