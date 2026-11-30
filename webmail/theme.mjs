@@ -82,8 +82,16 @@ const setBundleColors = (text, id, values) => {
   return text.slice(0, start) + block + text.slice(end);
 };
 
+// Buttons fill with accent-hover on hover unless a theme says otherwise. In the dark
+// it is also link text, too light under white, so the fill darkens on its own.
+const darkFillHover = mix(dark["color-link"], 55, dark["color-header-bg"]);
+
 edit("frontend/src/store/themes.ts", (text) =>
-  setBundleColors(setBundleColors(text, "default-light", colors(light, false)), "default-dark", colors(dark, true)),
+  replaceOnce(
+    setBundleColors(setBundleColors(text, "alps-light", colors(light, false)), "alps-dark", colors(dark, true)),
+    /id: 'alps-dark',/,
+    `id: 'alps-dark',\n    tokens: { 'accent-fill-hover': '${darkFillHover}' },`,
+  ),
 );
 
 // The site's @font-face rules move to Alps' own /fonts/ path, which Vite copies from
@@ -125,10 +133,10 @@ edit("frontend/index.html", (text) => {
 });
 
 edit("frontend/src/pages/login-page.ts", (text) =>
-  replaceOnce(text, /title="Alps"/, `title="${title}"`),
+  replaceOnce(text, /(<alps-auth-card\s+)branded/, `$1branded\n        title="${title}"`),
 );
 edit("frontend/src/components/app-header.ts", (text) =>
-  replaceOnce(text, /title="Alps"/, `title="${title}"`),
+  replaceOnce(text, /<div class="logo">/, `<div class="logo" title="${title}">`),
 );
 
 // The favicon becomes the "edelweiss" logo symbol. Its ids are prefixed so they
