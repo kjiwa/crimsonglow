@@ -82,8 +82,16 @@ const setBundleColors = (text, id, values) => {
   return text.slice(0, start) + block + text.slice(end);
 };
 
+// Buttons fill with accent-hover on hover unless a theme says otherwise. In the dark
+// it is also link text, too light under white, so the fill darkens on its own.
+const darkFillHover = mix(dark["color-link"], 55, dark["color-header-bg"]);
+
 edit("frontend/src/store/themes.ts", (text) =>
-  setBundleColors(setBundleColors(text, "alps-light", colors(light, false)), "alps-dark", colors(dark, true)),
+  replaceOnce(
+    setBundleColors(setBundleColors(text, "alps-light", colors(light, false)), "alps-dark", colors(dark, true)),
+    /id: 'alps-dark',/,
+    `id: 'alps-dark',\n    tokens: { 'accent-fill-hover': '${darkFillHover}' },`,
+  ),
 );
 
 // The site's @font-face rules move to Alps' own /fonts/ path, which Vite copies from

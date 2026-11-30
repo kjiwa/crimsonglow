@@ -31,7 +31,7 @@ A token or font change reaches the webmail on the next deploy. To update Alps, c
 and run `make webmail`; the patches fail loudly if upstream moved something they edit. Before moving
 the pin back, read upstream's
 [WebAuthn rollback steps](https://github.com/migadu/alps/blob/main/docs/WEBAUTHN_COORDINATION.md#deployment-and-rollback):
-an older Alps reads a stale copy of the security keys and recovery codes.
+an older Alps reads only the old 2FA record, which can restore removed keys or hold none at all.
 
 Limits:
 
