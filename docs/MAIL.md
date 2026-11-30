@@ -22,6 +22,8 @@ title and logo, from the site's design tokens
 [`webmail/paths.mjs`](../webmail/paths.mjs) adds a layer of URL encoding to mailbox and DAV path
 segments, because API Gateway decodes the path once more than Alps expects and names containing
 `/`, such as `[Gmail]/All Mail`, would otherwise 404.
+[`webmail/vite.config.mjs`](../webmail/vite.config.mjs) puts what the first load needs into one
+chunk, and the build fails if the page asks for more than a few assets.
 
 [`webmail/plugins.mjs`](../webmail/plugins.mjs) copies [`webmail/plugins/`](../webmail/plugins), the
 DMARC plugin (see [DMARC](#dmarc)), into the tree and registers it; the build runs its Go tests
