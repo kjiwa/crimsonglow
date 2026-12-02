@@ -39,8 +39,10 @@ In a shell, quote it or prefix it (`cd "./~kjiwa"`): a bare `~kjiwa` expands to 
   The AWS CLI needs SSO profiles named `AdministratorAccess-<account>` and
   `ReadOnlyAccess-<account>`, where `<account>` is `account_id` in
   [`terraform.tfvars`](terraform/terraform.tfvars).
-- Go and Node, matching [`ci.yml`](.github/workflows/ci.yml), plus `git` and `zip`, to build the
-  webmail bundle.
+- Node, matching [`ci.yml`](.github/workflows/ci.yml), to build the site, run the tests and build
+  the webmail bundle; run `npm ci` before building the site.
+- Go, matching [`ci.yml`](.github/workflows/ci.yml), plus `git` and `zip`, to build the webmail
+  bundle.
 - `curl` and `dig` for the live checks.
 - ImageMagick 6 or 7, `python3` and an Arial-metric font to regenerate the social share card
   only; see [`scripts/og-card.sh`](scripts/og-card.sh) for fonts and override variables.
@@ -56,7 +58,7 @@ In a shell, quote it or prefix it (`cd "./~kjiwa"`): a bare `~kjiwa` expands to 
 
 | Command | Does |
 |---|---|
-| `make build` | Build the site with Jekyll |
+| `make build` | Build the site with Jekyll, then bundle and minify its JavaScript in `_site/` with [esbuild](https://esbuild.github.io/) |
 | `make check` | Build, then validate redirect targets and internal links and images |
 | `make lint` | Run `shellcheck` over `scripts/*.sh` and `webmail/*.sh` |
 | `make test` | Run the Node tests in `scripts/*.test.mjs` |

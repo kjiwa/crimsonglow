@@ -1,9 +1,4 @@
----
-layout: null
----
-// Processed by Jekyll: the import carries the build time, so a cached copy of this file
-// cannot pair with a newer solver.
-import { formatLength, isPositive, multiply, parseLength, parseLengths, solve } from "./resaw.js?v={{ site.time | date: '%s' }}";
+import { formatLength, isPositive, multiply, parseLength, parseLengths, solve } from "./resaw.js";
 
 const form = document.getElementById("resaw");
 const results = document.getElementById("results");

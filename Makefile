@@ -1,8 +1,12 @@
 JEKYLL_ENV ?= production
 SITE = site
+ASSETS = $(SITE)/_site/~kjiwa/assets
 
 build:
 	cd $(SITE) && JEKYLL_ENV=$(JEKYLL_ENV) bundle exec jekyll build
+	npx --no-install esbuild $(ASSETS)/site.js $(ASSETS)/legacy-redirect.js $(ASSETS)/resaw-form.js \
+	  --bundle --minify --allow-overwrite --outdir=$(ASSETS) --log-level=warning
+	rm $(ASSETS)/resaw.js
 
 PROOFER_FLAGS = --no-enforce-https \
   --swap-urls '^https\://crimsonglow\.ca:' \

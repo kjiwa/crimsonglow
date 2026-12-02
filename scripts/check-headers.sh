@@ -47,7 +47,8 @@ main() {
   assert_header "$_main_asset_url" "$_main_asset_headers" '^http_status: 200' "HTTP 200" || _main_status=1
   assert_header "$_main_asset_url" "$_main_asset_headers" "^cache-control:.*$ASSET_CACHE_CONTROL" "cache-control $ASSET_CACHE_CONTROL" || _main_status=1
 
-  _main_js_url="$SITE_ORIGIN/~kjiwa/assets/legacy-redirect.js"
+  # CloudFront does not compress objects under 1,000 bytes.
+  _main_js_url="$SITE_ORIGIN/~kjiwa/assets/site.js"
   _main_js_headers=$(fetch_headers "$_main_js_url")
   assert_header "$_main_js_url" "$_main_js_headers" '^http_status: 200' "HTTP 200" || _main_status=1
   assert_header "$_main_js_url" "$_main_js_headers" '^content-encoding:' "content-encoding header" || _main_status=1
