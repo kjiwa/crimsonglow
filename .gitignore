@@ -25,5 +25,8 @@ __pycache__/
 *.tfstate.*
 *.tfplan
 
+# Node
+node_modules/
+
 # Webmail build output
 webmail/dist/

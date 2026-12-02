@@ -1,13 +1,8 @@
----
-layout: null
----
-// Processed by Jekyll: the import carries the build time, so a cached copy of this file
-// cannot pair with a newer solver.
-import { formatLength, isPositive, multiply, parseLength, parseLengths, solve } from "./resaw.js?v={{ site.time | date: '%s' }}";
+import { formatLength, isPositive, multiply, parseLength, parseLengths, solve } from "./resaw.js";
 
 const form = document.getElementById("resaw");
 const results = document.getElementById("results");
-const COLUMNS = 5;
+const COLUMNS = 6;
 
 const fields = Object.fromEntries(
   ["stock", "piece", "kerfs"].map((name) => {
@@ -60,13 +55,13 @@ function resultRow(stock, piece, kerf) {
   const label = cell("th", kerf.text);
   label.scope = "row";
   const answer = solve(stock, piece, kerf);
-  if (!answer) return row(label, cell("td", "No exact stack", COLUMNS - 1));
   return row(
     label,
     cell("td", answer.boards.toString()),
     cell("td", formatLength(multiply(stock, answer.boards))),
     cell("td", answer.pieces.toString()),
     cell("td", formatLength(multiply(kerf, answer.pieces - 1n))),
+    cell("td", formatLength(answer.offcut)),
   );
 }
 

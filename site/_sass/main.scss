@@ -598,6 +598,18 @@ h4:hover .heading-anchor,
   text-align: left;
 }
 
+// Six columns of values fit a 320px screen without breaking mid-number.
+@media (max-width: 40rem) {
+  .table tbody {
+    font-size: var(--font-size-sm);
+  }
+
+  .table th,
+  .table td {
+    padding-inline: 0.125rem;
+  }
+}
+
 // Contact: in the rail on wide screens, in the footer below.
 .contact {
   font-family: var(--font-mono);
