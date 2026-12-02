@@ -18,6 +18,7 @@ const PAGES = {
   james: "/~kjiwa/2016/06/exploiting-apache-james-2.3.2.html",
   kde: "/~kjiwa/2004/09/introduction-to-kde-programming.html",
   slides: "/~kjiwa/2016/11/software-job-search.html",
+  resaw: "/~kjiwa/tools/resaw.html",
   notfound: "/~kjiwa/404.html",
 };
 const VIEWPORTS = {

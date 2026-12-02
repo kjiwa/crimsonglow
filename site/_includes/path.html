@@ -1,6 +1,6 @@
 {%- comment -%}
 Breadcrumb for navigation, not a literal URL: a post sits under notes/ by its slug,
-not under the year/month directories its permalink uses.
+not under the year/month directories its permalink uses, and a tool under tools/.
 {%- endcomment -%}
 {%- assign home_url = site.home | append: "/" -%}
 <nav aria-label="Path">
@@ -10,8 +10,10 @@ not under the year/month directories its permalink uses.
     <li><span aria-current="page">{{ site.handle }}</span></li>
     {%- else %}
     <li><a href="{{ site.home }}/">{{ site.handle }}</a></li>
-    {%- if page.collection == "posts" %}
-    <li><a href="{{ site.home }}/#notes">notes</a></li>
+    {%- if page.collection == "posts" or page.collection == "tools" %}
+    {%- assign section = page.collection %}
+    {%- if section == "posts" %}{% assign section = "notes" %}{% endif %}
+    <li><a href="{{ site.home }}/#{{ section }}">{{ section }}</a></li>
     <li><span aria-current="page">{{ page.slug }}</span></li>
     {%- elsif page.noindex %}
     <li><span aria-current="page">404</span></li>

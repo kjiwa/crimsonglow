@@ -449,48 +449,153 @@ h4:hover .heading-anchor,
   }
 }
 
-// Home: one row per note, like ls -l: date, name with its source, description.
-.notes {
+// Home: one row per note or tool, like ls -l: date, name with its source, description.
+.entries {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.notes li {
+.entries li {
   border-top: 1px solid var(--color-rule);
   display: grid;
   gap: var(--space-1) var(--space-3);
   padding: var(--space-2) 0;
 }
 
-.notes time {
+.entries time {
   color: var(--color-text-muted);
   font-family: var(--font-mono);
   font-size: var(--font-size-xs);
 }
 
-.content .notes h3 {
+.content .entries h3 {
   font-size: var(--font-size-lg);
   line-height: var(--line-height-tight);
   margin: 0;
 }
 
-.notes p {
+.entries p {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   margin: 0;
 }
 
-.content .notes .source {
+.content .entries .source {
   font-family: var(--font-mono);
   font-size: var(--font-size-xs);
   margin-top: 0.25rem;
 }
 
 @media (min-width: 48rem) {
-  .notes li {
+  .entries li {
     grid-template-columns: 5.5rem minmax(0, 5fr) minmax(0, 6fr);
   }
+}
+
+// Tables: the header band is shared by every table in the content.
+.content table {
+  border-collapse: collapse;
+}
+
+.content thead {
+  background-color: var(--color-table-head-bg);
+  color: var(--color-header-text);
+  font-weight: 600;
+}
+
+.content th {
+  text-align: left;
+}
+
+// Tools: a row of labelled fields over a table of results.
+.fields {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  margin: var(--space-3) 0;
+}
+
+.field {
+  min-width: 0;
+}
+
+.field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.field input {
+  background-color: var(--color-canvas);
+  border: 1px solid var(--color-text-muted);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-md);
+  min-height: 2.75rem;
+  padding: 0 var(--space-1);
+  width: 100%;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--color-accent);
+}
+
+.content .field-note {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  margin: 0.25rem 0 0;
+}
+
+.content .field input[aria-invalid="true"] + .field-note {
+  color: var(--color-accent);
+}
+
+.table {
+  font-variant-numeric: tabular-nums;
+  margin: 0 0 var(--space-2);
+  width: 100%;
+}
+
+.table caption {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  padding-bottom: var(--space-1);
+  text-align: left;
+}
+
+.table th,
+.table td {
+  border-bottom: 1px solid var(--color-rule);
+  padding: var(--space-1) 0.375rem;
+  text-align: right;
+}
+
+.table thead th {
+  font-size: var(--font-size-xs);
+}
+
+.table tbody th,
+.table tbody td {
+  overflow-wrap: anywhere;
+}
+
+.table thead th:first-child,
+.table tbody th {
+  text-align: left;
+}
+
+.table tbody {
+  font-family: var(--font-mono);
+}
+
+.table tbody th {
+  font-weight: 600;
+}
+
+.table td[colspan] {
+  color: var(--color-text-muted);
+  text-align: left;
 }
 
 // Contact: in the rail on wide screens, in the footer below.
@@ -594,19 +699,11 @@ h4:hover .heading-anchor,
 }
 
 table.dos-boot-sector-parameters {
-  border-collapse: collapse;
   margin: auto;
-}
-
-table.dos-boot-sector-parameters thead {
-  background-color: var(--color-table-head-bg);
-  color: #fff;
-  font-weight: bold;
 }
 
 table.dos-boot-sector-parameters thead tr th {
   min-width: 4em;
-  text-align: left;
 }
 
 table.dos-boot-sector-parameters tbody tr td:first-child {

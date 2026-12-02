@@ -1,0 +1,10 @@
+<li>
+  <time datetime="{{ include.doc.date | date_to_xmlschema }}">{{ include.doc.date | date: "%b %Y" }}</time>
+  <div>
+    <h3><a href="{{ include.doc.url }}">{{ include.doc.title }}</a></h3>
+    {%- if include.doc.repo %}
+    <p class="source">Source: <a href="https://github.com/{{ include.doc.repo }}">{{ include.doc.repo }}</a></p>
+    {%- endif %}
+  </div>
+  <p>{{ include.doc.description }}</p>
+</li>

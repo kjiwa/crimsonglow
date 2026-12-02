@@ -4,18 +4,17 @@ layout: default
 {{ content }}
 
 <h2 id="notes">notes/</h2>
-<ul class="notes">
+<ul class="entries">
   {%- for post in site.posts %}
-  <li>
-    <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %Y" }}</time>
-    <div>
-      <h3><a href="{{ post.url }}">{{ post.title }}</a></h3>
-      {%- if post.repo %}
-      <p class="source">Source: <a href="https://github.com/{{ post.repo }}">{{ post.repo }}</a></p>
-      {%- endif %}
-    </div>
-    <p>{{ post.description }}</p>
-  </li>
+  {%- include entry.html doc=post %}
+  {%- endfor %}
+</ul>
+
+<h2 id="tools">tools/</h2>
+<ul class="entries">
+  {%- assign tools = site.tools | sort: "date" | reverse %}
+  {%- for tool in tools %}
+  {%- include entry.html doc=tool %}
   {%- endfor %}
 </ul>
 

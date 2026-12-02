@@ -1,0 +1,51 @@
+---
+title: Resaw calculator
+description: >-
+  The smallest stack of boards that resaws into pieces of a given thickness with no
+  offcut, for each blade kerf.
+date: 2026-12-01
+---
+<p>Glue <var>n</var> boards face to face into a stack and resaw it into <var>m</var> pieces.
+Nothing is left over when <code>n × stock = m × piece + (m - 1) × kerf</code>: the
+stack is exactly the pieces plus one kerf between each pair. This finds the smallest
+<var>n</var> and <var>m</var> for each blade.</p>
+
+<p>Enter fractions such as 1-1/2 or decimals such as 1.5, all in one unit; inches and
+millimetres both work. To plane the pieces afterwards, add that allowance to the piece
+thickness. Some combinations have no exact stack, such as 1/4 pieces from 3/4 stock with
+a 1/8 kerf.</p>
+
+<form class="fields" id="resaw" novalidate>
+  <div class="field">
+    <label for="stock">Stock thickness</label>
+    <input id="stock" name="stock" type="text" value="1-1/2" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="stock-note">
+    <p class="field-note" aria-live="polite" id="stock-note">A 2x4 is 1-1/2 thick.</p>
+  </div>
+  <div class="field">
+    <label for="piece">Piece thickness</label>
+    <input id="piece" name="piece" type="text" value="3/4" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="piece-note">
+    <p class="field-note" aria-live="polite" id="piece-note">What you want to cut.</p>
+  </div>
+  <div class="field">
+    <label for="kerfs">Blade kerfs</label>
+    <input id="kerfs" name="kerfs" type="text" value="1/16, 3/32, 1/8" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="kerfs-note">
+    <p class="field-note" aria-live="polite" id="kerfs-note">One or more, separated by commas.</p>
+  </div>
+</form>
+
+<table class="table">
+  <caption>Smallest zero-waste stack for each kerf</caption>
+  <thead>
+    <tr>
+      <th scope="col">Kerf</th>
+      <th scope="col">Boards</th>
+      <th scope="col">Stack</th>
+      <th scope="col">Pieces</th>
+      <th scope="col">Sawdust</th>
+    </tr>
+  </thead>
+  <tbody id="results"></tbody>
+</table>
+<noscript><p>The calculator needs JavaScript.</p></noscript>
+
+<script type="module" src="{{ site.home }}/assets/resaw-form.js?v={{ site.time | date: '%s' }}"></script>

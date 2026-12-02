@@ -29,6 +29,10 @@ defaults:
     values:
       layout: post
   - scope:
+      type: tools
+    values:
+      layout: default
+  - scope:
       path: ""
       type: pages
     values:
@@ -47,6 +51,11 @@ feed:
 
 include:
   - "~kjiwa"
+
+collections:
+  tools:
+    output: true
+    permalink: /~kjiwa/:collection/:name:output_ext
 
 plugins:
   - jekyll-feed

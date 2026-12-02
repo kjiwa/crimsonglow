@@ -35,7 +35,7 @@ jobs:
           node-version: "24"
 
       - name: Lint and check
-        run: make lint check
+        run: make lint test check
 
       - name: Build webmail
         run: make webmail
