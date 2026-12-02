@@ -103,8 +103,9 @@ scripts/tf.sh apply
 an `apply` it runs [`scripts/ci-vars.sh`](scripts/ci-vars.sh), which publishes the outputs CI
 reads as GitHub variables.
 
-Dependabot rewrites `terraform/.terraform.lock.hcl` for `linux_amd64` only. Before merging a
-provider bump, restore the `darwin_arm64` hashes and commit the result:
+A provider bump must keep the `darwin_arm64` hashes in `terraform/.terraform.lock.hcl`. Before
+merging one, run this; it reports no changes when they are present, and otherwise adds them for
+you to commit:
 
 ```sh
 terraform -chdir=terraform providers lock -platform=darwin_arm64 -platform=linux_amd64

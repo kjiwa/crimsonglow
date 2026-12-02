@@ -18,7 +18,7 @@ updates:
       actions:
         patterns: ["*"]
 
-  # Provider-bump PRs lose the darwin lock hashes; README.md, Infrastructure, has the fix.
+  # A provider bump must keep the darwin_arm64 lock hashes; README.md, Infrastructure, has the check.
   - package-ecosystem: terraform
     directory: "/terraform"
     schedule:
