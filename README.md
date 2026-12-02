@@ -39,7 +39,8 @@ In a shell, quote it or prefix it (`cd "./~kjiwa"`): a bare `~kjiwa` expands to 
   The AWS CLI needs SSO profiles named `AdministratorAccess-<account>` and
   `ReadOnlyAccess-<account>`, where `<account>` is `account_id` in
   [`terraform.tfvars`](terraform/terraform.tfvars).
-- Node, matching [`ci.yml`](.github/workflows/ci.yml), to build the site; run `npm ci` first.
+- Node, matching [`ci.yml`](.github/workflows/ci.yml), to build the site, run the tests and build
+  the webmail bundle; run `npm ci` before building the site.
 - Go, matching [`ci.yml`](.github/workflows/ci.yml), plus `git` and `zip`, to build the webmail
   bundle.
 - `curl` and `dig` for the live checks.
