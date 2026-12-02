@@ -34,6 +34,9 @@ link-check: build
 lint:
 	shellcheck -x -P SCRIPTDIR scripts/*.sh webmail/*.sh
 
+test:
+	node --test scripts/*.test.mjs
+
 webmail:
 	scripts/webmail-build.sh
 
@@ -43,4 +46,4 @@ serve: build
 og-card:
 	scripts/og-card.sh
 
-.PHONY: build check check-live link-check lint serve og-card webmail
+.PHONY: build check check-live link-check lint test serve og-card webmail

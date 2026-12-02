@@ -19,11 +19,11 @@ Inside `site/`:
 
 | Path | Holds |
 |---|---|
-| `_posts/`, `_layouts/`, `_includes/`, `_data/`, `_sass/` | Required at the Jekyll source root, so they sit beside `~kjiwa/` |
+| `_posts/`, `_tools/`, `_layouts/`, `_includes/`, `_data/`, `_sass/` | Required at the Jekyll source root, so they sit beside `~kjiwa/` |
 | `_sass/tokens.scss` | Design tokens: the source of colours and font stacks for the site and the webmail. `theme-color` in `_layouts/default.html` and `~kjiwa/assets/favicon.svg` carry literal copies |
 | `_data/redirects.yml` | Legacy path to target; the single source for the JavaScript fallback and the edge router |
 | `robots.txt` | Must live at the host root to be honoured by crawlers |
-| `~kjiwa/` | Pages and assets, served at `/~kjiwa/` |
+| `~kjiwa/` | Pages and assets, served at `/~kjiwa/`; `assets/resaw.js` is the resaw calculator's solver, tested by `scripts/resaw.test.mjs` |
 
 In a shell, quote it or prefix it (`cd "./~kjiwa"`): a bare `~kjiwa` expands to a home directory.
 
@@ -59,20 +59,21 @@ In a shell, quote it or prefix it (`cd "./~kjiwa"`): a bare `~kjiwa` expands to 
 | `make build` | Build the site with Jekyll |
 | `make check` | Build, then validate redirect targets and internal links and images |
 | `make lint` | Run `shellcheck` over `scripts/*.sh` and `webmail/*.sh` |
+| `make test` | Run the Node tests in `scripts/*.test.mjs` |
 | `make webmail` | Build `webmail/dist/alps.zip`; run `make build` first, it reads the built design tokens |
 | `make check-live` | Query the live host: headers, routes, mail DNS. Not part of CI. `CHECK_CONNECT_TO=<host>` sends its HTTP requests to another origin, such as a CloudFront domain, before DNS points at it |
 | `make link-check` | Build, then validate internal and external links; the weekly workflow runs it |
 | `make og-card` | Regenerate `site/~kjiwa/assets/og-card.png` |
 | `make serve` | Serve `site/_site` at <http://localhost:8000/~kjiwa/> |
 
-[CI](.github/workflows/ci.yml) runs `make lint check` and `make webmail` on every push to `main`
+[CI](.github/workflows/ci.yml) runs `make lint test check` and `make webmail` on every push to `main`
 and every pull request, so run all three before you open one. Preview with `make serve`, not
 `jekyll serve`: Jekyll's dev server hides every path starting with `~` by design
 (`NondisclosureName => [".ht*", "~*"]` in
 [`serve.rb`](https://github.com/jekyll/jekyll/blob/main/lib/jekyll/commands/serve.rb)), so
 `/~kjiwa/` would always 404.
 
-To screenshot six pages at phone, laptop, desktop and wide (1920px) widths in light and dark under
+To screenshot seven pages at phone, laptop, desktop and wide (1920px) widths in light and dark under
 the production CSP, with [Playwright](https://playwright.dev) and a built site:
 
 ```sh
@@ -81,7 +82,8 @@ PLAYWRIGHT_MODULE=/path/to/node_modules/playwright/index.mjs \
 ```
 
 A post's front matter holds `title`, `description` and, optionally, `repo`: a GitHub `owner/name`
-that the post links as its source.
+that the post links as its source. A tool in `_tools/` is a page that does something rather than a
+write-up; it takes `title`, `description` and `date`, and the home page lists it under `tools/`.
 
 ## Infrastructure
 
@@ -130,7 +132,7 @@ secret, and the deploy role's trust policy admits just this repository's `main` 
 
 Code (scripts, Terraform, Jekyll layouts, styles, build configuration) is MIT licensed,
 Copyright (c) 2026 Kamil Jiwa; see [LICENSE](LICENSE). Written content (posts and pages under
-`site/_posts/` and `site/~kjiwa/`) is CC BY 4.0, Copyright (c) 2004-2026 Kamil Jiwa; see
+`site/_posts/`, `site/_tools/` and `site/~kjiwa/`) is CC BY 4.0, Copyright (c) 2004-2026 Kamil Jiwa; see
 [LICENSE-CONTENT](LICENSE-CONTENT). Third-party assets keep their own licenses: IBM Plex fonts
 (OFL, [text](site/~kjiwa/assets/fonts/LICENSE-IBM-Plex.txt)) and the Material Symbols mail glyph
 (Apache-2.0), and the Phosphor shield icon in `webmail/plugins/dmarc/icons.svg` (MIT).
