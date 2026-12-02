@@ -48,4 +48,46 @@ a 1/8 kerf.</p>
 </table>
 <noscript><p>The calculator needs JavaScript.</p></noscript>
 
+<h2 id="the-arithmetic">The arithmetic</h2>
+
+<p>Scale every length by their least common denominator so each is a whole number. The
+equation becomes <code>(piece + kerf) × m - stock × n = kerf</code>, a linear Diophantine
+equation: only whole-number answers count.</p>
+
+<p>Read it modulo the stock and <var>n</var> drops out, leaving a linear congruence in
+<var>m</var> alone: <code>(piece + kerf) × m ≡ kerf (mod stock)</code>. By Bézout's identity it
+is solvable exactly when <code>g = gcd(piece + kerf, stock)</code> divides the kerf. That is
+why 1/4 pieces from 3/4 stock with a 1/8 kerf fail: in eighths, <code>gcd(3, 6) = 3</code> does
+not divide 1. Otherwise divide through by <code>g</code>; <code>(piece + kerf) / g</code> then
+has an inverse modulo <code>stock / g</code>, and the extended Euclidean algorithm finds it.</p>
+
+<p>In pseudocode, with <code>T</code>, <code>D</code> and <code>K</code> the whole-number stock, piece and
+kerf:</p>
+
+<pre><code>solve(T, D, K):
+  s = D + K
+  g = gcd(s, T)
+  if K mod g != 0: no stack
+  M = T / g
+  m = (K / g) × inverse(s / g, M) mod M
+  if m = 0: m = M
+  n = (s × m - K) / T
+
+inverse(a, M):
+  r0, r1 = a mod M, M
+  x0, x1 = 1, 0
+  while r1 != 0:
+    q = r0 div r1
+    r0, r1 = r1, r0 - q × r1
+    x0, x1 = x1, x0 - q × x1
+  return x0 mod M</code></pre>
+
+<p>For the default 1/16 kerf, in sixteenths the stock is 24, the piece 12 and the kerf 1, so
+<code>13m ≡ 1 (mod 24)</code>. Euclid gives 24 = 1×13 + 11, 13 = 1×11 + 2 and 11 = 5×2 + 1.
+Working back, 1 = 6×24 - 11×13, so 13 inverts to -11, which is 13 mod 24. Then
+<var>m</var> = 13 and <var>n</var> = (13×13 - 1) / 24 = 7. Every other answer adds 24 to
+<var>m</var> and 13 to <var>n</var>, so this one is the smallest.</p>
+
+<p>I first met this in MATH 135 at the University of Waterloo, in the fall of 2000.</p>
+
 <script type="module" src="{{ site.home }}/assets/resaw-form.js?v={{ site.time | date: '%s' }}"></script>
