@@ -20,15 +20,15 @@ function rational(num, den) {
   return { num: num / g, den: den / g };
 }
 
-function inverse(a, modulus) {
-  let [r0, r1] = [a % modulus, modulus];
-  let [s0, s1] = [1n, 0n];
-  while (r1 !== 0n) {
-    const q = r0 / r1;
-    [r0, r1] = [r1, r0 - q * r1];
-    [s0, s1] = [s1, s0 - q * s1];
+function modularInverse(a, modulus) {
+  let [remainder, divisor] = [a % modulus, modulus];
+  let [coefficient, previous] = [1n, 0n];
+  while (divisor !== 0n) {
+    const quotient = remainder / divisor;
+    [remainder, divisor] = [divisor, remainder - quotient * divisor];
+    [coefficient, previous] = [previous, coefficient - quotient * previous];
   }
-  return ((s0 % modulus) + modulus) % modulus;
+  return ((coefficient % modulus) + modulus) % modulus;
 }
 
 export function parseLength(text) {
@@ -80,18 +80,31 @@ export function multiply(length, count) {
   return { ...length, value: rational(length.value.num * count, length.value.den) };
 }
 
-// (piece + kerf) * m - stock * n = kerf, over integers; the least m gives the least n.
-export function solve(stock, piece, kerf) {
+function wholeNumbers(stock, piece, kerf) {
   const scale = lcm(lcm(stock.value.den, piece.value.den), kerf.value.den);
-  const integer = (length) => length.value.num * (scale / length.value.den);
-  const [t, d, k] = [integer(stock), integer(piece), integer(kerf)];
-  const s = d + k;
-  const g = gcd(s, t);
-  if (k % g !== 0n) return null;
+  return [stock, piece, kerf].map((length) => length.value.num * (scale / length.value.den));
+}
 
-  const modulus = t / g;
-  const residue = (((k / g) * inverse(s / g, modulus)) % modulus) || modulus;
-  return { pieces: residue, boards: (s * residue - k) / t };
+// Least m > 0 with (piece + kerf) * m = kerf (mod stock), or null.
+function fewestPieces(stock, piece, kerf) {
+  const step = piece + kerf;
+  const divisor = gcd(step, stock);
+  if (kerf % divisor !== 0n) return null;
+
+  const modulus = stock / divisor;
+  const inverse = modularInverse(step / divisor, modulus);
+  return (((kerf / divisor) * inverse) % modulus) || modulus;
+}
+
+function boardsFor(stock, piece, kerf, pieces) {
+  return ((piece + kerf) * pieces - kerf) / stock;
+}
+
+export function solve(stockLength, pieceLength, kerfLength) {
+  const [stock, piece, kerf] = wholeNumbers(stockLength, pieceLength, kerfLength);
+  const pieces = fewestPieces(stock, piece, kerf);
+  if (pieces === null) return null;
+  return { pieces, boards: boardsFor(stock, piece, kerf, pieces) };
 }
 
 export function formatLength({ value, style }) {
