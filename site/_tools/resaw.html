@@ -93,14 +93,16 @@ exactly one piece's worth of wood into sawdust.</p>
 
 <h2 id="least-offcut">Least Offcut</h2>
 
-<p>When g does not divide the kerf, no stack comes out even. 1/4 pieces from 3/4 stock with a
-1/8 kerf are an example: in eighths, <code>gcd(2 + 1, 6) = 3</code> does not divide 1.</p>
+<p>When <var>g</var> does not divide the kerf, no stack comes out even. 1/4 pieces from 3/4 stock
+with a 1/8 kerf are an example: in eighths, <code>gcd(2 + 1, 6) = 3</code> does not divide 1.</p>
 
-<p>Every stack then leaves an offcut after its last piece. The stack and the pieces with their
-kerfs are both multiples of g, so the offcut is the kerf plus a multiple of g, and the least it
-can be is the kerf mod g. Subtract that from the kerf on the right of the congruence and it is
-solvable again; its least <var>m</var> gives the smallest stack with the least offcut. In the
-example that is a single board, sawn into two 1/4 pieces with 1/8 left over.</p>
+<p>The last piece then comes out too thick, and the excess is the offcut. It is never more than a
+kerf, so one more pass of the blade turns it into sawdust, or the planer takes it off. The stack
+and the pieces with their kerfs are both multiples of <var>g</var>, so the offcut is the kerf plus
+a multiple of <var>g</var>, and the least it can be is the kerf mod <var>g</var>. Subtract that
+from the kerf on the right of the congruence and it is solvable again; its least <var>m</var>
+gives the smallest stack with the least offcut. In the example that is a single board and one cut:
+one 1/4 piece, and a second that is 1/8 too thick.</p>
 
 <p>Both cases fit in a few lines of Python, with the lengths already whole numbers. The built-in
 <code>pow(a, -1, m)</code>, available since Python 3.8, is the modular inverse.</p>
