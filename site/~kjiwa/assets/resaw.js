@@ -1,5 +1,5 @@
-// Exact zero-waste resaw: the smallest boards n and pieces m with
-//   n * stock = m * piece + (m - 1) * kerf
+// Least-offcut resaw: the smallest boards n and pieces m, with the least offcut, in
+//   n * stock = m * piece + (m - 1) * kerf + offcut
 // in rational arithmetic, so 3/32 is never rounded to 0.09375 and back.
 
 const FRACTION = /^(\d+)\/(\d+)$/;
@@ -82,40 +82,52 @@ export function multiply(length, count) {
 
 function wholeNumbers(stock, piece, kerf) {
   const scale = lcm(lcm(stock.value.den, piece.value.den), kerf.value.den);
-  return [stock, piece, kerf].map((length) => length.value.num * (scale / length.value.den));
+  const whole = (length) => length.value.num * (scale / length.value.den);
+  return [whole(stock), whole(piece), whole(kerf), scale];
 }
 
-// Least m > 0 with (piece + kerf) * m = kerf (mod stock), or null.
+// Least m > 0 with (piece + kerf) * m = kerf - offcut (mod stock), for the least offcut.
 function fewestPieces(stock, piece, kerf) {
   const step = piece + kerf;
   const divisor = gcd(step, stock);
-  if (kerf % divisor !== 0n) return null;
-
+  const offcut = kerf % divisor;
   const modulus = stock / divisor;
   const inverse = modularInverse(step / divisor, modulus);
-  return (((kerf / divisor) * inverse) % modulus) || modulus;
+  const residue = (((kerf - offcut) / divisor) * inverse) % modulus;
+  return { pieces: residue || modulus, offcut };
 }
 
-function boardsFor(stock, piece, kerf, pieces) {
-  return ((piece + kerf) * pieces - kerf) / stock;
+function boardsFor(stock, piece, kerf, pieces, offcut) {
+  return ((piece + kerf) * pieces - kerf + offcut) / stock;
 }
 
 export function solve(stockLength, pieceLength, kerfLength) {
-  const [stock, piece, kerf] = wholeNumbers(stockLength, pieceLength, kerfLength);
-  const pieces = fewestPieces(stock, piece, kerf);
-  if (pieces === null) return null;
-  return { pieces, boards: boardsFor(stock, piece, kerf, pieces) };
+  const [stock, piece, kerf, scale] = wholeNumbers(stockLength, pieceLength, kerfLength);
+  const { pieces, offcut } = fewestPieces(stock, piece, kerf);
+  return {
+    boards: boardsFor(stock, piece, kerf, pieces, offcut),
+    pieces,
+    offcut: { value: rational(offcut, scale), style: kerfLength.style },
+  };
 }
 
+// A decimal expansion ends only when the denominator's prime factors are 2 and 5.
+function terminates(den) {
+  for (const factor of [2n, 5n]) {
+    while (den % factor === 0n) den /= factor;
+  }
+  return den === 1n;
+}
+
+// An offcut takes the kerf's style but not always a denominator a decimal can write.
 export function formatLength({ value, style }) {
-  if (style === "decimal") return formatDecimal(value);
+  if (style === "decimal" && terminates(value.den)) return formatDecimal(value);
   const whole = value.num / value.den;
   const remainder = value.num % value.den;
   if (remainder === 0n) return `${whole}`;
   return whole > 0n ? `${whole}-${remainder}/${value.den}` : `${remainder}/${value.den}`;
 }
 
-// Decimal inputs only ever scale by integers, so the denominator divides a power of ten.
 function formatDecimal({ num, den }) {
   let scale = 1n;
   let places = 0;

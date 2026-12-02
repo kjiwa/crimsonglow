@@ -1,19 +1,15 @@
 ---
 title: Resaw Calculator
 description: >-
-  The smallest stack of boards that resaws into pieces of a given thickness with no
-  offcut, for each blade kerf.
+  The smallest stack of boards that resaws into pieces of a given thickness with the
+  least offcut, for each blade kerf.
 date: 2026-12-01
 ---
 <p>Glue <var>n</var> boards face to face into a stack and resaw it into <var>m</var> pieces.
-Nothing is left over when <code>n × stock = m × piece + (m - 1) × kerf</code>: the
-stack is exactly the pieces plus one kerf between each pair. This finds the smallest
-<var>n</var> and <var>m</var> for each blade.</p>
-
-<p>Enter fractions such as 1-1/2 or decimals such as 1.5, all in one unit; inches and
-millimetres both work. To plane the pieces afterwards, add that allowance to the piece
-thickness. Some combinations have no exact stack, such as 1/4 pieces from 3/4 stock with
-a 1/8 kerf.</p>
+This finds the smallest stack that leaves nothing but sawdust for each blade or, when none
+does, the smallest with the least offcut. Enter fractions such as 1-1/2 or decimals such as
+1.5, all in one unit; inches and millimetres both work. To plane the pieces afterwards, add
+that allowance to the piece thickness.</p>
 
 <form class="fields" id="resaw" novalidate>
   <div class="field">
@@ -34,7 +30,7 @@ a 1/8 kerf.</p>
 </form>
 
 <table class="table">
-  <caption>Smallest zero-waste stack for each kerf</caption>
+  <caption>Smallest stack with the least offcut for each kerf</caption>
   <thead>
     <tr>
       <th scope="col">Kerf</th>
@@ -42,28 +38,73 @@ a 1/8 kerf.</p>
       <th scope="col">Stack</th>
       <th scope="col">Pieces</th>
       <th scope="col">Sawdust</th>
+      <th scope="col">Offcut</th>
     </tr>
   </thead>
   <tbody id="results"></tbody>
 </table>
 <noscript><p>The calculator needs JavaScript.</p></noscript>
 
+<h2 id="background">Background</h2>
+
+<p>My workshop is small. As I work through projects I often end up with sizeable offcuts, and
+some of them are worth keeping. Kept material accumulates, though. Everything I store needs a
+place, and that place is space I can no longer work in.</p>
+
+<p>I have several 2x4 cutoffs that I want to resaw into 3/4" pieces for cabinet face frames and
+rail and stile door frames, and I prefer to waste as little of them as I can. Sawing a single
+1-1/2" board in two leaves one 3/4" piece and one a kerf too thin. Gluing several boards into a
+stack first gives the kerfs somewhere to come from.</p>
+
+<p>A bandsaw is the usual tool for resawing, as its blades are very thin, nearly always 1/16" or
+less. My most accessible tool at the moment is my table saw, and my blades for it are 3/32" and
+1/8". There are specialty 1/16" table saw blades, but they are expensive and they are not
+recommended for use with my SawStop. My case, then, is 1-1/2" 2x4s resawn into 3/4" pieces with
+my 3/32" blade.</p>
+
+<p>I first formulated the problem as 1.5n = 0.75m + (3/32)(m - 1): find the smallest natural
+<var>m</var> and <var>n</var>. In general, with T_original the stock thickness, T_desired the
+piece thickness and T_kerf the blade's kerf:</p>
+
+<pre><code>T_original × n = T_desired × m + T_kerf × (m - 1)
+               = (T_desired + T_kerf) × m - T_kerf
+⇒ (T_desired + T_kerf) × m - T_original × n = T_kerf
+⇒ (T_desired + T_kerf) × m ≡ T_kerf (mod T_original)</code></pre>
+
 <h2 id="arithmetic">Arithmetic</h2>
 
 <p>I first met this in MATH 135 at the University of Waterloo, in the fall of 2000.</p>
 
-<p>Scale every length by their least common denominator so each is a whole number. The
-equation becomes <code>(piece + kerf) × m - stock × n = kerf</code>, a linear Diophantine
-equation: only whole-number answers count.</p>
+<p>This is a linear Diophantine equation, read as a linear congruence in <var>m</var>, and the
+extended Euclidean algorithm solves it. Congruences need whole numbers, so first scale every
+length by their least common denominator. For my case that is thirty-seconds: the stock is 48,
+the piece 24 and the kerf 3, so <code>27m ≡ 3 (mod 48)</code>.</p>
 
-<p>Read it modulo the stock and <var>n</var> drops out, leaving a linear congruence in
-<var>m</var> alone: <code>(piece + kerf) × m ≡ kerf (mod stock)</code>. By Bézout's identity it
-is solvable exactly when <code>g = gcd(piece + kerf, stock)</code> divides the kerf. That is
-why 1/4 pieces from 3/4 stock with a 1/8 kerf fail: in eighths, <code>gcd(3, 6) = 3</code> does
-not divide 1. Otherwise divide through by <code>g</code>; <code>(piece + kerf) / g</code> then
-has an inverse modulo <code>stock / g</code>, and the extended Euclidean algorithm finds it.</p>
+<p>By Bézout's identity the congruence has a solution exactly when
+<code>g = gcd(piece + kerf, stock)</code> divides the kerf. Here <code>gcd(27, 48) = 3</code>
+does, and dividing through by 3 leaves <code>9m ≡ 1 (mod 16)</code>: <var>m</var> is the inverse
+of 9 modulo 16.</p>
 
-<p>In Python, with the lengths already whole numbers. The built-in
+<p>Euclid gives 16 = 1×9 + 7, 9 = 1×7 + 2 and 7 = 3×2 + 1. Working back, 1 = 4×16 - 7×9, so 9
+inverts to -7, which is 9 mod 16. Then <var>m</var> = 9 and <var>n</var> = (27×9 - 3) / 48 = 5:
+five boards glued into a 7-1/2" stack give nine pieces. Every other answer adds 16 to
+<var>m</var> and 9 to <var>n</var>, so this one is the smallest. Note that the eight kerfs turn
+exactly one piece's worth of wood into sawdust.</p>
+
+<h2 id="least-offcut">Least Offcut</h2>
+
+<p>When <var>g</var> does not divide the kerf, no stack comes out even. 1/4 pieces from 3/4 stock
+with a 1/8 kerf are an example: in eighths, <code>gcd(2 + 1, 6) = 3</code> does not divide 1.</p>
+
+<p>The last piece then comes out too thick, and the excess is the offcut. It is never more than a
+kerf, so one more pass of the blade turns it into sawdust, or the planer takes it off. The stack
+and the pieces with their kerfs are both multiples of <var>g</var>, so the offcut is the kerf plus
+a multiple of <var>g</var>, and the least it can be is the kerf mod <var>g</var>. Subtract that
+from the kerf on the right of the congruence and it is solvable again; its least <var>m</var>
+gives the smallest stack with the least offcut. In the example that is a single board and one cut:
+one 1/4 piece, and a second that is 1/8 too thick.</p>
+
+<p>Both cases fit in a few lines of Python, with the lengths already whole numbers. The built-in
 <code>pow(a, -1, m)</code>, available since Python 3.8, is the modular inverse.</p>
 
 {% highlight python %}
@@ -71,22 +112,15 @@ from math import gcd
 
 
 def fewest_pieces(stock, piece, kerf):
-    """Least m > 0 with (piece + kerf) * m ≡ kerf (mod stock), or None."""
+    """Least m > 0 leaving the least offcut, and that offcut."""
     g = gcd(piece + kerf, stock)
-    if kerf % g:
-        return None
+    offcut = kerf % g
     modulus = stock // g
     inverse = pow((piece + kerf) // g, -1, modulus)
-    residue = kerf // g * inverse % modulus
-    return residue or modulus
+    residue = (kerf - offcut) // g * inverse % modulus
+    return residue or modulus, offcut
 {% endhighlight %}
 
-<p>The boards follow: <code>n = ((piece + kerf) × m - kerf) / stock</code>.</p>
-
-<p>For the default 1/16 kerf, in sixteenths the stock is 24, the piece 12 and the kerf 1, so
-<code>13m ≡ 1 (mod 24)</code>. Euclid gives 24 = 1×13 + 11, 13 = 1×11 + 2 and 11 = 5×2 + 1.
-Working back, 1 = 6×24 - 11×13, so 13 inverts to -11, which is 13 mod 24. Then
-<var>m</var> = 13 and <var>n</var> = (13×13 - 1) / 24 = 7. Every other answer adds 24 to
-<var>m</var> and 13 to <var>n</var>, so this one is the smallest.</p>
+<p>The boards follow: <code>n = ((piece + kerf) × m - kerf + offcut) / stock</code>.</p>
 
 <script type="module" src="{{ site.home }}/assets/resaw-form.js?v={{ site.time | date: '%s' }}"></script>

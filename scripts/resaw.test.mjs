@@ -50,23 +50,26 @@ test("parses a comma-separated list and names the first bad entry", () => {
   assert.deepEqual(parseLengths(" , "), { lengths: [] });
 });
 
+// Offcuts compare as formatted text, in the kerf's style.
+const answer = (stock, piece, kerf) => {
+  const got = solve(length(stock), length(piece), length(kerf));
+  return { ...got, offcut: formatLength(got.offcut) };
+};
+
 test("two-by-four resawn to three-quarter stock", () => {
   const expected = { "1/16": [7n, 13n], "3/32": [5n, 9n], "1/8": [4n, 7n], 0: [1n, 2n] };
   for (const [kerf, [boards, pieces]] of Object.entries(expected)) {
-    assert.deepEqual(solve(length("1-1/2"), length("3/4"), length(kerf)), { boards, pieces }, kerf);
+    assert.deepEqual(answer("1-1/2", "3/4", kerf), { boards, pieces, offcut: "0" }, kerf);
   }
 });
 
-test("reports no solution when the kerf cannot be absorbed", () => {
-  assert.equal(solve(length("3/4"), length("1/4"), length("1/8")), null);
+test("leaves the least offcut when the kerf cannot be absorbed", () => {
+  assert.deepEqual(answer("3/4", "1/4", "1/8"), { boards: 1n, pieces: 2n, offcut: "1/8" });
 });
 
 test("the same answer in decimals and in millimetres", () => {
-  assert.deepEqual(solve(length("1.5"), length("0.75"), length("0.09375")), {
-    boards: 5n,
-    pieces: 9n,
-  });
-  assert.deepEqual(solve(length("38"), length("19"), length("2")), { boards: 11n, pieces: 20n });
+  assert.deepEqual(answer("1.5", "0.75", "0.09375"), { boards: 5n, pieces: 9n, offcut: "0" });
+  assert.deepEqual(answer("38", "19", "2"), { boards: 11n, pieces: 20n, offcut: "0" });
 });
 
 test("formats in the style of the input", () => {
@@ -94,28 +97,26 @@ function random(seed) {
   };
 }
 
-function scaled(stock, piece, kerf) {
-  const common = stock.value.den * piece.value.den * kerf.value.den;
-  const integer = (x) => x.value.num * (common / x.value.den);
-  return [integer(stock), integer(piece), integer(kerf)];
+// Every length as a whole number of one common unit.
+function scaled(...lengths) {
+  const common = lengths.reduce((product, x) => product * x.value.den, 1n);
+  return lengths.map((x) => x.value.num * (common / x.value.den));
 }
 
-function exact(stock, piece, kerf, boards, pieces) {
-  const [t, d, k] = scaled(stock, piece, kerf);
-  return boards * t === pieces * d + (pieces - 1n) * k;
-}
-
-// The least pieces, up to a bound, whose total is a whole number of boards.
-function bruteForce(stock, piece, kerf, bound) {
-  const [t, d, k] = scaled(stock, piece, kerf);
-  for (let pieces = 1n; pieces <= bound; pieces++) {
-    const total = pieces * d + (pieces - 1n) * k;
-    if (total % t === 0n && total >= t) return { boards: total / t, pieces };
+// The least offcut over every stack up to a bound, and the least boards reaching it.
+function bruteForce(t, d, k, bound) {
+  let best = null;
+  for (let boards = 1n; boards <= bound; boards++) {
+    const pieces = (boards * t + k) / (d + k);
+    if (pieces < 1n) continue;
+    const offcut = boards * t + k - pieces * (d + k);
+    if (!best || offcut < best.offcut) best = { boards, pieces, offcut };
   }
-  return null;
+  return best;
 }
 
-test("answers satisfy the equation, are least, and null means none exists", () => {
+// Offcuts recur every (piece + kerf) / g boards, which the bound covers for these denominators.
+test("answers satisfy the equation, leave the least offcut and are least", () => {
   const next = random(20261201);
   const denominators = [1, 2, 3, 4, 8, 16, 32, 64];
   const pick = () => {
@@ -123,24 +124,34 @@ test("answers satisfy the equation, are least, and null means none exists", () =
     return length(`${next(7 * den)}/${den}`);
   };
 
-  let solved = 0;
-  let unsolved = 0;
+  let exact = 0;
+  let wasteful = 0;
   for (let i = 0; i < 400; i++) {
     const [stock, piece, kerf] = [pick(), pick(), pick()];
     if (!isPositive(stock) || !isPositive(piece)) continue;
 
-    const smallest = bruteForce(stock, piece, kerf, 4000n);
-
     const got = solve(stock, piece, kerf);
-    if (got === null) {
-      assert.equal(smallest, null);
-      unsolved++;
-    } else {
-      assert.ok(exact(stock, piece, kerf, got.boards, got.pieces));
-      assert.ok(got.boards >= 1n && got.pieces >= 1n);
-      if (got.pieces <= 4000n) assert.deepEqual(got, smallest);
-      solved++;
+    const [t, d, k, offcut] = scaled(stock, piece, kerf, got.offcut);
+    assert.equal(got.boards * t, got.pieces * d + (got.pieces - 1n) * k + offcut);
+    assert.deepEqual(
+      { boards: got.boards, pieces: got.pieces, offcut },
+      bruteForce(t, d, k, 3000n),
+    );
+    if (offcut === 0n) exact++;
+    else wasteful++;
+  }
+  assert.ok(exact > 20 && wasteful > 20, `exact ${exact}, wasteful ${wasteful}`);
+});
+
+test("every offcut formats to its exact value, whatever styles are mixed", () => {
+  const inputs = ["1/3", "2/7", "1-1/2", "0.1", "0.5", "1.5"];
+  for (const stock of inputs) {
+    for (const piece of inputs) {
+      for (const kerf of inputs) {
+        const { offcut } = solve(length(stock), length(piece), length(kerf));
+        const text = formatLength(offcut);
+        assert.deepEqual(length(text).value, offcut.value, `${stock}, ${piece}, ${kerf}: ${text}`);
+      }
     }
   }
-  assert.ok(solved > 20 && unsolved > 20, `solved ${solved}, unsolved ${unsolved}`);
 });
