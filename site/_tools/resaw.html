@@ -49,7 +49,8 @@ that allowance to the piece thickness.</p>
 
 <p>My workshop is small. As I work through projects I often end up with sizeable offcuts, and
 some of them are worth keeping. Kept material accumulates, though. Everything I store needs a
-place, and that place is space I can no longer work in.</p>
+place, and that place is space I can no longer work in. So I would rather use material I already
+have than buy more, since whatever is left of a new purchase joins the stockpile.</p>
 
 <p>I have several 2x4 cutoffs that I want to resaw into 3/4" pieces for cabinet face frames and
 rail and stile door frames, and I prefer to waste as little of them as I can. Sawing a single
@@ -62,14 +63,16 @@ less. My most accessible tool at the moment is my table saw, and my blades for i
 recommended for use with my SawStop. My case, then, is 1-1/2" 2x4s resawn into 3/4" pieces with
 my 3/32" blade.</p>
 
-<p>I first formulated the problem as 1.5n = 0.75m + (3/32)(m - 1): find the smallest natural
-<var>m</var> and <var>n</var>. In general, with T_original the stock thickness, T_desired the
-piece thickness and T_kerf the blade's kerf:</p>
+<p>I first formulated the problem as <code>1.5n = 0.75m + (3/32)(m - 1)</code>: find the
+smallest natural <var>m</var> and <var>n</var>. In general, with <code>T_stock</code> the stock
+thickness, <code>T_piece</code> the piece thickness and <code>T_kerf</code> the blade's kerf:</p>
 
-<pre><code>T_original × n = T_desired × m + T_kerf × (m - 1)
-               = (T_desired + T_kerf) × m - T_kerf
-⇒ (T_desired + T_kerf) × m - T_original × n = T_kerf
-⇒ (T_desired + T_kerf) × m ≡ T_kerf (mod T_original)</code></pre>
+<div class="derivation">
+  <div><span class="derivation-step"></span><span class="derivation-terms"><span class="derivation-term">T_stock × n</span> <span class="derivation-term">= T_piece × m</span> <span class="derivation-term">+ T_kerf × (m - 1)</span></span></div>
+  <div><span class="derivation-step"></span><span class="derivation-terms"><span class="derivation-pad">T_stock × n </span><span class="derivation-term">= (T_piece + T_kerf) × m</span> <span class="derivation-term">- T_kerf</span></span></div>
+  <div><span class="derivation-step">⇒</span><span class="derivation-terms"><span class="derivation-term">(T_piece + T_kerf) × m</span> <span class="derivation-term">- T_stock × n</span> <span class="derivation-term">= T_kerf</span></span></div>
+  <div><span class="derivation-step">⇒</span><span class="derivation-terms"><span class="derivation-term">(T_piece + T_kerf) × m</span> <span class="derivation-term">≡ T_kerf (mod T_stock)</span></span></div>
+</div>
 
 <h2 id="arithmetic">Arithmetic</h2>
 
@@ -85,11 +88,19 @@ the piece 24 and the kerf 3, so <code>27m ≡ 3 (mod 48)</code>.</p>
 does, and dividing through by 3 leaves <code>9m ≡ 1 (mod 16)</code>: <var>m</var> is the inverse
 of 9 modulo 16.</p>
 
-<p>Euclid gives 16 = 1×9 + 7, 9 = 1×7 + 2 and 7 = 3×2 + 1. Working back, 1 = 4×16 - 7×9, so 9
-inverts to -7, which is 9 mod 16. Then <var>m</var> = 9 and <var>n</var> = (27×9 - 3) / 48 = 5:
-five boards glued into a 7-1/2" stack give nine pieces. Every other answer adds 16 to
-<var>m</var> and 9 to <var>n</var>, so this one is the smallest. Note that the eight kerfs turn
-exactly one piece's worth of wood into sawdust.</p>
+<p>Euclid's algorithm gives:</p>
+
+<div class="derivation">
+  <div>16 = 1 × 9 + 7</div>
+  <div> 9 = 1 × 7 + 2</div>
+  <div> 7 = 3 × 2 + 1</div>
+</div>
+
+<p>Working back, <code>1 = 4 × 16 - 7 × 9</code>, so 9 inverts to -7, which is 9 mod 16. Then
+<code>m = 9</code> and <code>n = (27 × 9 - 3) / 48 = 5</code>: five boards glued into a 7-1/2"
+stack give nine pieces. Every other answer adds 16 to <var>m</var> and 9 to <var>n</var>, so this
+one is the smallest. Note that the eight kerfs turn exactly one piece's worth of wood into
+sawdust.</p>
 
 <h2 id="least-offcut">Least Offcut</h2>
 

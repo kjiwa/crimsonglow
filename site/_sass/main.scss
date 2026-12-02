@@ -348,12 +348,66 @@ h4:hover .heading-anchor,
   font-size: inherit;
 }
 
+.derivation {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  max-width: 100%;
+  overflow-x: auto;
+  width: fit-content;
+}
+
+// On the rows, so the newlines between them do not render as blank lines.
+.derivation > div {
+  display: flex;
+  white-space: pre;
+}
+
+.derivation-step {
+  flex: none;
+  inline-size: 2ch;
+}
+
+.derivation-terms {
+  white-space: normal;
+}
+
+.derivation-term {
+  white-space: nowrap;
+}
+
+// A hidden copy of the first row's left side, so the two "=" line up.
+.derivation-pad {
+  visibility: hidden;
+  white-space: pre;
+}
+
+// Too narrow for one line per row: each term takes its own, indented under the first.
+@container (max-width: 28rem) {
+  .derivation-term {
+    display: block;
+    padding-left: 2ch;
+  }
+
+  .derivation-term:first-child {
+    padding-left: 0;
+  }
+
+  .derivation-pad {
+    display: none;
+  }
+}
+
 .content > .highlight,
 .content > pre,
 .content > .code,
 .content > .software-job-search-div {
   margin: 0 0 var(--space-2);
   min-width: 0;
+}
+
+.content > .derivation {
+  margin: 0 auto var(--space-2);
 }
 
 .code {
