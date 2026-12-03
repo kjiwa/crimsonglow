@@ -29,6 +29,8 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: "1.27.3"
+          # The Go sources are fetched at build time; their pin stands in for a go.sum.
+          cache-dependency-path: webmail/alps.ref
 
       - uses: actions/setup-node@v7
         with:
