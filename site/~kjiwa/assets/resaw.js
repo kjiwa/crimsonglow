@@ -1,5 +1,5 @@
-// Least-offcut resaw: the smallest boards n and pieces m, with the least offcut, in
-//   n * stock = m * piece + (m - 1) * kerf + offcut
+// Resaw: the smallest boards n and pieces m, with the least excess, in
+//   n * stock = m * piece + sawdust
 // in rational arithmetic, so 3/32 is never rounded to 0.09375 and back.
 
 const FRACTION = /^(\d+)\/(\d+)$/;
@@ -86,28 +86,29 @@ function wholeNumbers(stock, piece, kerf) {
   return [whole(stock), whole(piece), whole(kerf), scale];
 }
 
-// Least m > 0 with (piece + kerf) * m = kerf - offcut (mod stock), for the least offcut.
+// Least m > 0 with (piece + kerf) * m = kerf - excess (mod stock), for the least excess.
 function fewestPieces(stock, piece, kerf) {
   const step = piece + kerf;
   const divisor = gcd(step, stock);
-  const offcut = kerf % divisor;
+  const excess = kerf % divisor;
   const modulus = stock / divisor;
   const inverse = modularInverse(step / divisor, modulus);
-  const residue = (((kerf - offcut) / divisor) * inverse) % modulus;
-  return { pieces: residue || modulus, offcut };
+  const residue = (((kerf - excess) / divisor) * inverse) % modulus;
+  return { pieces: residue || modulus, excess };
 }
 
-function boardsFor(stock, piece, kerf, pieces, offcut) {
-  return ((piece + kerf) * pieces - kerf + offcut) / stock;
+function boardsFor(stock, piece, kerf, pieces, excess) {
+  return ((piece + kerf) * pieces - kerf + excess) / stock;
 }
 
 export function solve(stockLength, pieceLength, kerfLength) {
   const [stock, piece, kerf, scale] = wholeNumbers(stockLength, pieceLength, kerfLength);
-  const { pieces, offcut } = fewestPieces(stock, piece, kerf);
+  const { pieces, excess } = fewestPieces(stock, piece, kerf);
   return {
-    boards: boardsFor(stock, piece, kerf, pieces, offcut),
+    boards: boardsFor(stock, piece, kerf, pieces, excess),
     pieces,
-    offcut: { value: rational(offcut, scale), style: kerfLength.style },
+    cuts: excess === 0n ? pieces - 1n : pieces,
+    sawdust: { value: rational((pieces - 1n) * kerf + excess, scale), style: kerfLength.style },
   };
 }
 
@@ -119,7 +120,7 @@ function terminates(den) {
   return den === 1n;
 }
 
-// An offcut takes the kerf's style but not always a denominator a decimal can write.
+// Sawdust takes the kerf's style but not always a denominator a decimal can write.
 export function formatLength({ value, style }) {
   if (style === "decimal" && terminates(value.den)) return formatDecimal(value);
   const whole = value.num / value.den;

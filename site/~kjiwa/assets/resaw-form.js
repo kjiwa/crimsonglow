@@ -60,8 +60,8 @@ function resultRow(stock, piece, kerf) {
     cell("td", answer.boards.toString()),
     cell("td", formatLength(multiply(stock, answer.boards))),
     cell("td", answer.pieces.toString()),
-    cell("td", formatLength(multiply(kerf, answer.pieces - 1n))),
-    cell("td", formatLength(answer.offcut)),
+    cell("td", answer.cuts.toString()),
+    cell("td", formatLength(answer.sawdust)),
   );
 }
 

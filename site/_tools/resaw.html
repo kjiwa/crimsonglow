@@ -2,14 +2,14 @@
 title: Resaw Calculator
 description: >-
   The smallest stack of boards that resaws into pieces of a given thickness with the
-  least offcut, for each blade kerf.
+  least excess, for each blade kerf.
 date: 2026-12-01
 ---
 <p>Glue <var>n</var> boards face to face into a stack and resaw it into <var>m</var> pieces.
-This finds the smallest stack that leaves nothing but sawdust for each blade or, when none
-does, the smallest with the least offcut. Enter fractions such as 1-1/2 or decimals such as
-1.5, all in one unit; inches and millimetres both work. To plane the pieces afterwards, add
-that allowance to the piece thickness.</p>
+For each blade this finds the smallest stack that the kerfs use up exactly or, when none does,
+the smallest that leaves the least for one more cut. Enter fractions such as 1-1/2 or decimals
+such as 1.5, all in one unit; inches and millimetres both work. To plane the pieces afterwards,
+add that allowance to the piece thickness.</p>
 
 <form class="fields" id="resaw" novalidate>
   <div class="field">
@@ -30,15 +30,15 @@ that allowance to the piece thickness.</p>
 </form>
 
 <table class="table">
-  <caption>Smallest stack with the least offcut for each kerf</caption>
+  <caption>Smallest stack for each kerf</caption>
   <thead>
     <tr>
       <th scope="col">Kerf</th>
       <th scope="col">Boards</th>
       <th scope="col">Stack</th>
       <th scope="col">Pieces</th>
+      <th scope="col">Cuts</th>
       <th scope="col">Sawdust</th>
-      <th scope="col">Offcut</th>
     </tr>
   </thead>
   <tbody id="results"></tbody>
@@ -53,9 +53,10 @@ place, and that place is space I can no longer work in. So I would rather use ma
 have than buy more, since whatever is left of a new purchase joins the stockpile.</p>
 
 <p>I have several 2x4 cutoffs that I want to resaw into 3/4" pieces for cabinet face frames and
-rail and stile door frames, and I prefer to waste as little of them as I can. Sawing a single
-1-1/2" board in two leaves one 3/4" piece and one a kerf too thin. Gluing several boards into a
-stack first gives the kerfs somewhere to come from.</p>
+rail and stile door frames, and I prefer to waste as little of them as I can. A single 1-1/2"
+board sawn in two leaves one 3/4" piece and one a kerf too thin or, sawn down the middle, two
+each half a kerf too thin. Gluing several boards into a stack first gives the kerfs somewhere to
+come from.</p>
 
 <p>A bandsaw is the usual tool for resawing, as its blades are very thin, nearly always 1/16" or
 less. My most accessible tool at the moment is my table saw, and my blades for it are 3/32" and
@@ -102,18 +103,19 @@ stack give nine pieces. Every other answer adds 16 to <var>m</var> and 9 to <var
 one is the smallest. Note that the eight kerfs turn exactly one piece's worth of wood into
 sawdust.</p>
 
-<h2 id="least-offcut">Least Offcut</h2>
+<h2 id="one-more-cut">One More Cut</h2>
 
 <p>When <var>g</var> does not divide the kerf, no stack comes out even. 1/4 pieces from 3/4 stock
 with a 1/8 kerf are an example: in eighths, <code>gcd(2 + 1, 6) = 3</code> does not divide 1.</p>
 
-<p>The last piece then comes out too thick, and the excess is the offcut. It is never more than a
-kerf, so one more pass of the blade turns it into sawdust, or the planer takes it off. The stack
-and the pieces with their kerfs are both multiples of <var>g</var>, so the offcut is the kerf plus
-a multiple of <var>g</var>, and the least it can be is the kerf mod <var>g</var>. Subtract that
-from the kerf on the right of the congruence and it is solvable again; its least <var>m</var>
-gives the smallest stack with the least offcut. In the example that is a single board and one cut:
-one 1/4 piece, and a second that is 1/8 too thick.</p>
+<p>The last piece then comes out too thick. The stack and the pieces with their kerfs are both
+multiples of <var>g</var>, so the excess is the kerf plus a multiple of <var>g</var>, and the
+least it can be is the kerf mod <var>g</var>. That is never more than a kerf, so one more cut
+turns it into sawdust, or the planer takes it off. Subtract it from the kerf on the right of the
+congruence and it is solvable again; its least <var>m</var> gives the smallest stack with the
+least excess. In the example that is a single board and two cuts: the first leaves a 1/4 piece
+and 3/8 over, and the second saws another 1/4 piece from that, leaving nothing but its kerf in
+sawdust.</p>
 
 <p>Both cases fit in a few lines of Python, with the lengths already whole numbers. The built-in
 <code>pow(a, -1, m)</code>, available since Python 3.8, is the modular inverse.</p>
@@ -123,15 +125,15 @@ from math import gcd
 
 
 def fewest_pieces(stock, piece, kerf):
-    """Least m > 0 leaving the least offcut, and that offcut."""
+    """Least m > 0 leaving the least excess, and that excess."""
     g = gcd(piece + kerf, stock)
-    offcut = kerf % g
+    excess = kerf % g
     modulus = stock // g
     inverse = pow((piece + kerf) // g, -1, modulus)
-    residue = (kerf - offcut) // g * inverse % modulus
-    return residue or modulus, offcut
+    residue = (kerf - excess) // g * inverse % modulus
+    return residue or modulus, excess
 {% endhighlight %}
 
-<p>The boards follow: <code>n = ((piece + kerf) × m - kerf + offcut) / stock</code>.</p>
+<p>The boards follow: <code>n = ((piece + kerf) × m - kerf + excess) / stock</code>.</p>
 
 <script type="module" src="{{ site.home }}/assets/resaw-form.js?v={{ site.time | date: '%s' }}"></script>
