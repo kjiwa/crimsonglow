@@ -89,7 +89,8 @@ the piece 24 and the kerf 3, so <code>27m ≡ 3 (mod 48)</code>.</p>
 does, and dividing through by 3 leaves <code>9m ≡ 1 (mod 16)</code>: <var>m</var> is the inverse
 of 9 modulo 16.</p>
 
-<p>Euclid's algorithm gives:</p>
+<p>Euclid's algorithm divides 16 by 9, then each divisor by its remainder, until the remainder
+is 1:</p>
 
 <div class="derivation">
   <div>16 = 1 × 9 + 7</div>
@@ -97,11 +98,25 @@ of 9 modulo 16.</p>
   <div> 7 = 3 × 2 + 1</div>
 </div>
 
-<p>Working back, <code>1 = 4 × 16 - 7 × 9</code>, so 9 inverts to -7, which is 9 mod 16. Then
-<code>m = 9</code> and <code>n = (27 × 9 - 3) / 48 = 5</code>: five boards glued into a 7-1/2"
-stack give nine pieces. Every other answer adds 16 to <var>m</var> and 9 to <var>n</var>, so this
-one is the smallest. Note that the eight kerfs turn exactly one piece's worth of wood into
-sawdust.</p>
+<p>The extended algorithm runs these lines back up. Solve the last for 1, then replace the 2
+using the second line, <code>2 = 9 - 7</code>, and the 7 using the first,
+<code>7 = 16 - 9</code>, collecting terms after each:</p>
+
+<div class="derivation">
+  <div>1 = 7 - 3 × 2</div>
+  <div>  = 7 - 3 × (9 - 7)</div>
+  <div>  = 4 × 7 - 3 × 9</div>
+  <div>  = 4 × (16 - 9) - 3 × 9</div>
+  <div>  = 4 × 16 - 7 × 9</div>
+</div>
+
+<p>Any multiple of 16 is 0 mod 16, so <code>-7 × 9 ≡ 1 (mod 16)</code>: the inverse of 9 is -7,
+or 9 once 16 is added to make it positive. Check: <code>9 × 9 = 81 = 5 × 16 + 1</code>.</p>
+
+<p>So <code>m = 9</code> and <code>n = (27 × 9 - 3) / 48 = 5</code>: five boards glued into a
+7-1/2" stack give nine pieces. Every other answer adds 16 to <var>m</var> and 9 to <var>n</var>,
+so this one is the smallest. Note that the eight kerfs turn exactly one piece's worth of wood
+into sawdust.</p>
 
 <p>When <var>g</var> does not divide the kerf, no stack comes out even. Cutting 1/4 pieces from 3/4
 stock with a 1/8 kerf is one such case: in eighths, <code>gcd(2 + 1, 6) = 3</code> does not divide
