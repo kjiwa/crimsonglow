@@ -383,6 +383,7 @@ h4:hover .heading-anchor,
 }
 
 // Too narrow for one line per row: each term takes its own, indented under the first.
+// Operators indent past relations and rows are spaced, so row boundaries stay visible.
 @container (max-width: 28rem) {
   .derivation-term {
     display: block;
@@ -391,6 +392,14 @@ h4:hover .heading-anchor,
 
   .derivation-term:first-child {
     padding-left: 0;
+  }
+
+  .derivation-op {
+    padding-left: 4ch;
+  }
+
+  .derivation > div + div:has(.derivation-terms) {
+    margin-top: var(--space-1);
   }
 
   .derivation-pad {
