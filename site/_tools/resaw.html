@@ -64,14 +64,14 @@ less. My most accessible tool at the moment is my table saw, and my blades for i
 recommended for use with my SawStop. My case, then, is 1-1/2" 2x4s resawn into 3/4" pieces with
 my 3/32" blade.</p>
 
-<p>I first formulated the problem as <code>1.5n = 0.75m + (3/32)(m - 1)</code>: find the
+<p>I first formulated the problem as <code>(3/2)n = (3/4)m + (3/32)(m - 1)</code>: find the
 smallest natural <var>m</var> and <var>n</var>. In general, with <code>T_stock</code> the stock
 thickness, <code>T_piece</code> the piece thickness and <code>T_kerf</code> the blade's kerf:</p>
 
 <div class="derivation">
-  <div><span class="derivation-step"></span><span class="derivation-terms"><span class="derivation-term">T_stock × n</span> <span class="derivation-term">= T_piece × m</span> <span class="derivation-term">+ T_kerf × (m - 1)</span></span></div>
-  <div><span class="derivation-step"></span><span class="derivation-terms"><span class="derivation-pad">T_stock × n </span><span class="derivation-term">= (T_piece + T_kerf) × m</span> <span class="derivation-term">- T_kerf</span></span></div>
-  <div><span class="derivation-step">⇒</span><span class="derivation-terms"><span class="derivation-term">(T_piece + T_kerf) × m</span> <span class="derivation-term">- T_stock × n</span> <span class="derivation-term">= T_kerf</span></span></div>
+  <div><span class="derivation-step"></span><span class="derivation-terms"><span class="derivation-term">T_stock × n</span> <span class="derivation-term">= T_piece × m</span> <span class="derivation-term derivation-op">+ T_kerf × (m - 1)</span></span></div>
+  <div><span class="derivation-step"></span><span class="derivation-terms"><span class="derivation-pad">T_stock × n </span><span class="derivation-term">= (T_piece + T_kerf) × m</span> <span class="derivation-term derivation-op">- T_kerf</span></span></div>
+  <div><span class="derivation-step">⇒</span><span class="derivation-terms"><span class="derivation-term">(T_piece + T_kerf) × m</span> <span class="derivation-term derivation-op">- T_stock × n</span> <span class="derivation-term">= T_kerf</span></span></div>
   <div><span class="derivation-step">⇒</span><span class="derivation-terms"><span class="derivation-term">(T_piece + T_kerf) × m</span> <span class="derivation-term">≡ T_kerf (mod T_stock)</span></span></div>
 </div>
 
@@ -103,8 +103,6 @@ stack give nine pieces. Every other answer adds 16 to <var>m</var> and 9 to <var
 one is the smallest. Note that the eight kerfs turn exactly one piece's worth of wood into
 sawdust.</p>
 
-<h2 id="one-more-cut">One More Cut</h2>
-
 <p>When <var>g</var> does not divide the kerf, no stack comes out even. Cutting 1/4 pieces from 3/4
 stock with a 1/8 kerf is one such case: in eighths, <code>gcd(2 + 1, 6) = 3</code> does not divide
 1.</p>
@@ -118,8 +116,7 @@ least excess. In the example that is a single board and two cuts: the first leav
 and 3/8 over, and the second saws another 1/4 piece from that, leaving nothing but its kerf in
 sawdust.</p>
 
-<p>Both cases fit in a few lines of Python, with the lengths already whole numbers. The built-in
-<code>pow(a, -1, m)</code>, available since Python 3.8, is the modular inverse.</p>
+<p>Both cases fit in a few lines of Python, with the lengths already whole numbers.</p>
 
 {% highlight python %}
 from math import gcd
