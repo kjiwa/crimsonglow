@@ -71,7 +71,7 @@ thickness, <code>T_piece</code> the piece thickness and <code>T_kerf</code> the 
 <div class="derivation">
   <div><span class="derivation-step"></span><span class="derivation-terms"><span class="derivation-term">T_stock × n</span> <span class="derivation-term">= T_piece × m</span> <span class="derivation-term derivation-op">+ T_kerf × (m - 1)</span></span></div>
   <div><span class="derivation-step"></span><span class="derivation-terms"><span class="derivation-pad">T_stock × n </span><span class="derivation-term">= (T_piece + T_kerf) × m</span> <span class="derivation-term derivation-op">- T_kerf</span></span></div>
-  <div><span class="derivation-step">⇒</span><span class="derivation-terms"><span class="derivation-term">(T_piece + T_kerf) × m</span> <span class="derivation-term derivation-op">- T_stock × n</span> <span class="derivation-term">= T_kerf</span></span></div>
+  <div><span class="derivation-step">⇒</span><span class="derivation-terms"><span class="derivation-term">(T_piece + T_kerf) × m</span> <span class="derivation-term">= T_kerf</span> <span class="derivation-term derivation-op">+ T_stock × n</span></span></div>
   <div><span class="derivation-step">⇒</span><span class="derivation-terms"><span class="derivation-term">(T_piece + T_kerf) × m</span> <span class="derivation-term">≡ T_kerf (mod T_stock)</span></span></div>
 </div>
 
@@ -82,8 +82,16 @@ in the fall of 2000.</p>
 
 <p>This is a linear Diophantine equation, read as a linear congruence in <var>m</var>, and the
 extended Euclidean algorithm solves it. Congruences need whole numbers, so first scale every
-length by their least common denominator. For my case that is thirty-seconds: the stock is 48,
-the piece 24 and the kerf 3, so <code>27m ≡ 3 (mod 48)</code>.</p>
+length by their least common denominator. For my case that is thirty-seconds, where the stock is 48,
+the piece 24 and the kerf 3:</p>
+
+<div class="derivation">
+  <div><span class="derivation-step"></span><span class="derivation-terms"><span class="derivation-term">(3/2)n</span> <span class="derivation-term">= (3/4)m</span> <span class="derivation-term derivation-op">+ (3/32)(m - 1)</span></span></div>
+  <div><span class="derivation-step"></span><span class="derivation-terms"><span class="derivation-pad">(3/2)n </span><span class="derivation-term">= (3/4 + 3/32)m</span> <span class="derivation-term derivation-op">- 3/32</span></span></div>
+  <div><span class="derivation-step">⇒</span><span class="derivation-terms"><span class="derivation-term">(3/4 + 3/32)m = 3/32 + (3/2)n</span></span></div>
+  <div><span class="derivation-step">⇒</span><span class="derivation-terms"><span class="derivation-term">27m = 3 + 48n</span></span></div>
+  <div><span class="derivation-step">⇒</span><span class="derivation-terms"><span class="derivation-term">27m ≡ 3 (mod 48)</span></span></div>
+</div>
 
 <p>By Bézout's identity the congruence has a solution exactly when
 <code>g = gcd(piece + kerf, stock)</code> divides the kerf. Here <code>gcd(27, 48) = 3</code>
