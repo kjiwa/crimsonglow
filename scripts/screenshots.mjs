@@ -1,5 +1,7 @@
-// Screenshots every key page at four viewports in light and dark,
-// enforcing the production CSP so script/style regressions surface as console errors.
+// Screenshots every key page at five viewports in light and dark,
+// enforcing the production CSP so script/style regressions surface as console errors,
+// and asserts overflow, touch target size, empty landmarks, the contents tab stop,
+// focusable scroll regions, the theme-color meta and Enter in the resaw form.
 //
 // usage: PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs \
 //        node scripts/screenshots.mjs <built-site-dir> <out-dir>
@@ -22,12 +24,15 @@ const PAGES = {
   notfound: "/~kjiwa/404.html",
 };
 const VIEWPORTS = {
-  phone: { width: 393, height: 852 },
+  phone: { width: 393, height: 852, touch: true },
+  tablet: { width: 768, height: 1024 },
   laptop: { width: 1280, height: 640 },
   desktop: { width: 1440, height: 900 },
   wide: { width: 1920, height: 1080 },
 };
 const SCHEMES = ["light", "dark"];
+const MIN_TARGET = 44;
+const WIDE_REM = 80;
 const MIME = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript",
   ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2",
@@ -95,16 +100,84 @@ async function contentsProblems(page) {
   });
 }
 
+// Every control a finger must hit, on a touch device, is at least MIN_TARGET tall. A link inline
+// in running prose is exempt, but a heading anchor is not.
+function targetProblems(minimum) {
+  const found = [];
+  const selector = "a[href], button, input:not([type=hidden]), select, textarea, summary";
+  for (const el of document.querySelectorAll(selector)) {
+    const style = getComputedStyle(el);
+    const inProse = el.tagName === "A" && style.display === "inline" && !el.matches(".heading-anchor");
+    if (inProse || style.visibility === "hidden") continue;
+    const box = el.getBoundingClientRect();
+    if (box.width <= 1 || box.height <= 1 || box.bottom <= 0) continue;
+    if (box.height < minimum) found.push(`${el.tagName.toLowerCase()}.${el.className} "${el.textContent.trim().slice(0, 20)}" is ${Math.round(box.height)}px tall`);
+  }
+  return found;
+}
+
+function emptyLandmarkProblems() {
+  const found = [];
+  for (const el of document.querySelectorAll("header, nav, main, aside, footer, [role=region]")) {
+    if (!el.getClientRects().length) continue;
+    const media = [...el.querySelectorAll("img, svg, input")].some((m) => m.getClientRects().length);
+    if (!media && el.innerText.trim() === "") found.push(`empty landmark ${el.tagName.toLowerCase()}.${el.className}`);
+  }
+  return found;
+}
+
+function contentsTabStopProblems(wideRem) {
+  const summary = document.querySelector(".toc summary");
+  if (!summary || !matchMedia(`(min-width: ${wideRem}rem)`).matches) return [];
+  return summary.tabIndex < 0 ? [] : ["contents summary is in the tab order at a width that pins the list open"];
+}
+
+function scrollRegionProblems() {
+  return [...document.querySelectorAll("body *")]
+    .filter((el) => ["auto", "scroll"].includes(getComputedStyle(el).overflowX))
+    .filter((el) => el.scrollWidth > el.clientWidth && el.tabIndex < 0)
+    .map((el) => `scrolling ${el.tagName.toLowerCase()}.${el.className} is not keyboard focusable`);
+}
+
+function themeColorProblems() {
+  const meta = [...document.querySelectorAll("meta[name=theme-color]")].find((m) => matchMedia(m.media).matches);
+  const [r, g, b] = getComputedStyle(document.querySelector("body > header")).backgroundColor.match(/\d+/g);
+  const header = "#" + [r, g, b].map((c) => Number(c).toString(16).padStart(2, "0")).join("");
+  return meta?.content === header ? [] : [`theme-color is ${meta?.content}, header background is ${header}`];
+}
+
+// Enter in a field must not submit the form: that is a CSP violation and a navigation.
+async function resawEnterProblems(page) {
+  const before = page.url();
+  await page.focus("#stock");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(250);
+  return page.url() === before ? [] : [`Enter in a resaw field navigated to ${page.url()}`];
+}
+
+function report(label, overflow, messages) {
+  problems += 1;
+  console.error(`${label}: overflow=${overflow}px`, messages);
+}
+
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
 const browser = await chromium.launch();
 mkdirSync(outDir, { recursive: true });
 
 let problems = 0;
 for (const [name, path] of Object.entries(PAGES)) {
-  if (name !== "notfound" && !resolveFile(path)) continue;
+  if (!resolveFile(path)) {
+    report(name, 0, [`${path} is missing from the build`]);
+    continue;
+  }
   for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
     for (const scheme of SCHEMES) {
-      const context = await browser.newContext({ viewport, colorScheme: scheme });
+      const { touch, ...size } = viewport;
+      const context = await browser.newContext({
+        viewport: size,
+        colorScheme: scheme,
+        ...(touch && { hasTouch: true, isMobile: true }),
+      });
       await serveSite(context);
       const page = await context.newPage();
       const messages = [];
@@ -151,10 +224,15 @@ for (const [name, path] of Object.entries(PAGES)) {
         ).length;
       });
       if (pastEdge) messages.push(`${pastEdge} block(s) end past the text column`);
+      if (touch) messages.push(...(await page.evaluate(targetProblems, MIN_TARGET)));
+      messages.push(...(await page.evaluate(emptyLandmarkProblems)));
+      messages.push(...(await page.evaluate(contentsTabStopProblems, WIDE_REM)));
+      messages.push(...(await page.evaluate(scrollRegionProblems)));
+      messages.push(...(await page.evaluate(themeColorProblems)));
+      if (name === "resaw") messages.push(...(await resawEnterProblems(page)));
       await page.screenshot({ path: join(outDir, `${name}-${vpName}-${scheme}.png`), fullPage: true });
       if (messages.length || overflow > 0) {
-        problems += 1;
-        console.error(`${name} ${vpName} ${scheme}: overflow=${overflow}px`, messages);
+        report(`${name} ${vpName} ${scheme}`, overflow, messages);
       }
       await context.close();
     }
