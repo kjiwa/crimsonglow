@@ -849,10 +849,6 @@ table.dos-boot-sector-parameters tbody tr td:first-child {
     display: flex;
     min-block-size: var(--target-size);
   }
-
-  .toc summary {
-    align-content: center;
-  }
 }
 
 @media print {

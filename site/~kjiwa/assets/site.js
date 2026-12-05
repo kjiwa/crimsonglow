@@ -41,9 +41,9 @@
   }
 
   function syncScrollableCode() {
-    document.querySelectorAll(".content pre").forEach(function (pre) {
-      if (pre.scrollWidth > pre.clientWidth) pre.tabIndex = 0;
-      else pre.removeAttribute("tabindex");
+    document.querySelectorAll(".content pre, .derivation").forEach(function (block) {
+      if (block.scrollWidth > block.clientWidth) block.tabIndex = 0;
+      else block.removeAttribute("tabindex");
     });
   }
 

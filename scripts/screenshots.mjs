@@ -25,14 +25,13 @@ const PAGES = {
 };
 const VIEWPORTS = {
   phone: { width: 393, height: 852, touch: true },
-  tablet: { width: 768, height: 1024 },
+  tablet: { width: 768, height: 1024, touch: true },
   laptop: { width: 1280, height: 640 },
   desktop: { width: 1440, height: 900 },
   wide: { width: 1920, height: 1080 },
 };
 const SCHEMES = ["light", "dark"];
 const MIN_TARGET = 44;
-const WIDE_REM = 80;
 const MIME = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript",
   ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2",
@@ -104,6 +103,7 @@ async function contentsProblems(page) {
 // in running prose is exempt, but a heading anchor is not.
 function targetProblems(minimum) {
   const found = [];
+  for (const details of document.querySelectorAll("details")) details.open = true;
   const selector = "a[href], button, input:not([type=hidden]), select, textarea, summary";
   for (const el of document.querySelectorAll(selector)) {
     const style = getComputedStyle(el);
@@ -126,16 +126,24 @@ function emptyLandmarkProblems() {
   return found;
 }
 
-function contentsTabStopProblems(wideRem) {
+function contentsTabStopProblems() {
+  const rail = document.querySelector(".toc-rail");
   const summary = document.querySelector(".toc summary");
-  if (!summary || !matchMedia(`(min-width: ${wideRem}rem)`).matches) return [];
-  return summary.tabIndex < 0 ? [] : ["contents summary is in the tab order at a width that pins the list open"];
+  if (!rail || !summary || getComputedStyle(rail).position === "static") return [];
+  return summary.tabIndex < 0 ? [] : ["contents summary is in the tab order where the layout pins the list open"];
 }
 
+// A region that scrolls on either axis takes focus, unless its links already carry focus into it.
 function scrollRegionProblems() {
+  const scrolls = (el, axis, size, client) =>
+    ["auto", "scroll"].includes(getComputedStyle(el)[axis]) && el[size] > el[client];
   return [...document.querySelectorAll("body *")]
-    .filter((el) => ["auto", "scroll"].includes(getComputedStyle(el).overflowX))
-    .filter((el) => el.scrollWidth > el.clientWidth && el.tabIndex < 0)
+    .filter(
+      (el) =>
+        scrolls(el, "overflowX", "scrollWidth", "clientWidth") ||
+        scrolls(el, "overflowY", "scrollHeight", "clientHeight")
+    )
+    .filter((el) => el.tabIndex < 0 && !el.querySelector("a[href]"))
     .map((el) => `scrolling ${el.tagName.toLowerCase()}.${el.className} is not keyboard focusable`);
 }
 
@@ -146,18 +154,23 @@ function themeColorProblems() {
   return meta?.content === header ? [] : [`theme-color is ${meta?.content}, header background is ${header}`];
 }
 
-// Enter in a field must not submit the form: that is a CSP violation and a navigation.
+// Enter in a field must not submit the form: form-action 'none' would block the navigation
+// and log a CSP violation, so count the submit event itself.
 async function resawEnterProblems(page) {
-  const before = page.url();
+  await page.evaluate(() => {
+    window.submits = 0;
+    addEventListener("submit", () => (window.submits += 1), true);
+  });
   await page.focus("#stock");
   await page.keyboard.press("Enter");
   await page.waitForTimeout(250);
-  return page.url() === before ? [] : [`Enter in a resaw field navigated to ${page.url()}`];
+  const submits = await page.evaluate(() => window.submits);
+  return submits ? [`Enter in a resaw field submitted the form ${submits} time(s)`] : [];
 }
 
-function report(label, overflow, messages) {
+function report(label, messages) {
   problems += 1;
-  console.error(`${label}: overflow=${overflow}px`, messages);
+  console.error(`${label}:`, messages);
 }
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
@@ -167,7 +180,7 @@ mkdirSync(outDir, { recursive: true });
 let problems = 0;
 for (const [name, path] of Object.entries(PAGES)) {
   if (!resolveFile(path)) {
-    report(name, 0, [`${path} is missing from the build`]);
+    report(name, [`${path} is missing from the build`]);
     continue;
   }
   for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
@@ -224,20 +237,20 @@ for (const [name, path] of Object.entries(PAGES)) {
         ).length;
       });
       if (pastEdge) messages.push(`${pastEdge} block(s) end past the text column`);
-      if (touch) messages.push(...(await page.evaluate(targetProblems, MIN_TARGET)));
+      if (overflow > 0) messages.push(`page overflows by ${overflow}px`);
       messages.push(...(await page.evaluate(emptyLandmarkProblems)));
-      messages.push(...(await page.evaluate(contentsTabStopProblems, WIDE_REM)));
+      messages.push(...(await page.evaluate(contentsTabStopProblems)));
       messages.push(...(await page.evaluate(scrollRegionProblems)));
       messages.push(...(await page.evaluate(themeColorProblems)));
-      if (name === "resaw") messages.push(...(await resawEnterProblems(page)));
       await page.screenshot({ path: join(outDir, `${name}-${vpName}-${scheme}.png`), fullPage: true });
-      if (messages.length || overflow > 0) {
-        report(`${name} ${vpName} ${scheme}`, overflow, messages);
-      }
+      // These two change the page, so they follow the screenshot.
+      if (touch) messages.push(...(await page.evaluate(targetProblems, MIN_TARGET)));
+      if (name === "resaw") messages.push(...(await resawEnterProblems(page)));
+      if (messages.length) report(`${name} ${vpName} ${scheme}`, messages);
       await context.close();
     }
   }
 }
 await browser.close();
-console.log(problems ? `${problems} page(s) with problems` : "no console errors or horizontal overflow");
+console.log(problems ? `${problems} page(s) with problems` : "no problems");
 process.exit(problems ? 1 : 0);
