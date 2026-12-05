@@ -167,10 +167,12 @@ export class DmarcPage extends LitElement {
     this.shadowRoot?.querySelector<HTMLElement>('h1')?.focus();
   }
 
+  // The retry button is gone once loading starts, which drops focus to body; a user who
+  // has since moved elsewhere keeps their place.
   private retry = async () => {
     await this.load();
     await this.updateComplete;
-    this.focusHeading();
+    if (document.activeElement === document.body) this.focusHeading();
   };
 
   private async load() {
@@ -239,6 +241,7 @@ export class DmarcPage extends LitElement {
   }
 
   private action(disposition: string): string {
+    if (!disposition) return this.t('dmarc.actionMissing');
     return RECEIVER_ACTIONS.has(disposition)
       ? this.t(`dmarc.actions.${disposition}`)
       : this.t('dmarc.actionOther', { value: disposition });

@@ -33,6 +33,7 @@ export default {
       reject: 'Rejected'
     },
     actionOther: '"{value}"',
+    actionMissing: 'Not stated',
     ofTotal: '{passed} of {total}',
     skipped: {
       one: '{count} report could not be read or trusted and was skipped.',

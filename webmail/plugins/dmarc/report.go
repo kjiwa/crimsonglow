@@ -75,6 +75,11 @@ type feedback struct {
 	} `xml:"record"`
 }
 
+// keyword folds the case and spacing reporters vary in a policy or disposition.
+func keyword(s string) string {
+	return strings.ToLower(strings.TrimSpace(s))
+}
+
 func parseReport(data []byte) (Report, error) {
 	var f feedback
 	if err := xml.Unmarshal(data, &f); err != nil {
@@ -84,7 +89,7 @@ func parseReport(data []byte) (Report, error) {
 		Org:    f.Metadata.Org,
 		ID:     f.Metadata.ID,
 		Domain: f.Policy.Domain,
-		Policy: f.Policy.P,
+		Policy: keyword(f.Policy.P),
 		Begin:  time.Unix(f.Metadata.Range.Begin, 0).UTC(),
 		End:    time.Unix(f.Metadata.Range.End, 0).UTC(),
 	}
@@ -92,7 +97,7 @@ func parseReport(data []byte) (Report, error) {
 		e := rec.Row.Evaluated
 		r.Records = append(r.Records, Record{
 			IP: rec.Row.IP, Count: rec.Row.Count,
-			Disposition: e.Disposition, DKIM: e.DKIM, SPF: e.SPF,
+			Disposition: keyword(e.Disposition), DKIM: e.DKIM, SPF: e.SPF,
 		})
 	}
 	return r, nil
@@ -241,9 +246,7 @@ type Totals struct {
 	Failed   int `json:"failed"`
 }
 
-// Verdict state is "empty", "ready" or "failing". Advice is the policy a ready domain can move
-// to ("quarantine" or "reject"), or empty when there is nowhere further to go or the reports
-// disagree about the published policy.
+// Verdict state is "empty", "ready" or "failing"; Advice is nextPolicy's answer when ready.
 type Verdict struct {
 	State          string `json:"state"`
 	Advice         string `json:"advice"`
@@ -289,14 +292,13 @@ func plausibleCounts(records []Record) bool {
 	return true
 }
 
-// nextPolicy is the stronger policy a domain publishing only the given ones can move to.
-func nextPolicy(published map[string]bool) string {
-	switch {
-	case len(published) != 1:
-		return ""
-	case published["none"]:
+// nextPolicy is the stronger policy a domain can move to from the one it publishes, or empty
+// when that is reject or unknown.
+func nextPolicy(published string) string {
+	switch published {
+	case "none":
 		return "quarantine"
-	case published["quarantine"]:
+	case "quarantine":
 		return "reject"
 	}
 	return ""
@@ -307,7 +309,9 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 	cutoff := now.AddDate(0, 0, -windowDays)
 	bySource := map[string]*Source{}
 	seen := map[string]bool{}
-	published := map[string]bool{}
+	// The newest report that names a policy says what the domain publishes now.
+	var published string
+	var publishedAt time.Time
 
 	for _, r := range reports {
 		if r.End.Unix() <= 0 || r.End.After(now.Add(maxFutureSkew)) {
@@ -338,7 +342,9 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 			row.Messages += rec.Count
 		}
 		s.Reports = append(s.Reports, row)
-		published[strings.ToLower(strings.TrimSpace(r.Policy))] = true
+		if r.Policy != "" && r.End.After(publishedAt) {
+			published, publishedAt = r.Policy, r.End
+		}
 	}
 
 	for _, src := range bySource {
