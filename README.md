@@ -44,9 +44,9 @@ In a shell, quote it or prefix it (`cd "./~kjiwa"`): a bare `~kjiwa` expands to 
 - Go, matching [`ci.yml`](.github/workflows/ci.yml), plus `git` and `zip`, to build the webmail
   bundle.
 - `curl` and `dig` for the live checks.
-- `python3` for `make serve`.
-- ImageMagick 6 or 7, `python3` and an Arial-metric font to regenerate the social share card
-  only; see [`scripts/og-card.sh`](scripts/og-card.sh) for fonts and override variables.
+- `python3` for `make serve` and the social share card.
+- ImageMagick 6 or 7 and an Arial-metric font to regenerate the social share card only; see
+  [`scripts/og-card.sh`](scripts/og-card.sh) for fonts and override variables.
 
   ```sh
   brew install imagemagick                                # macOS

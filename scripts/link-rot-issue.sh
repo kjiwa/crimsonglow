@@ -21,8 +21,9 @@ _output_text() {
   if [ "$(wc -c <"$1")" -le "$MAX_OUTPUT_BYTES" ]; then
     cat "$1"
   else
-    head -c "$MAX_OUTPUT_BYTES" "$1"
-    printf '\n[output truncated at %s bytes; see the run for the rest]\n' "$MAX_OUTPUT_BYTES"
+    # The cut can land inside a line or a multibyte character; drop that last line.
+    head -c "$MAX_OUTPUT_BYTES" "$1" | sed '$d'
+    printf '[output truncated near %s bytes; see the run for the rest]\n' "$MAX_OUTPUT_BYTES"
   fi
 }
 
