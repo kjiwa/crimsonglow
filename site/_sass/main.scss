@@ -302,7 +302,7 @@ h4:hover .heading-anchor,
 
 @media (hover: none) {
   .heading-anchor {
-    opacity: 0.6;
+    opacity: 1;
   }
 }
 
@@ -453,7 +453,7 @@ h4:hover .heading-anchor,
   cursor: pointer;
   font-family: var(--font-mono);
   font-size: var(--font-size-xs);
-  min-height: 2.75rem;
+  min-height: var(--target-size);
   padding: var(--space-1) 0;
 }
 
@@ -595,7 +595,7 @@ h4:hover .heading-anchor,
   color: var(--color-text-primary);
   font-family: var(--font-mono);
   font-size: var(--font-size-md);
-  min-height: 2.75rem;
+  min-height: var(--target-size);
   padding: 0 var(--space-1);
   width: 100%;
 }
@@ -817,6 +817,36 @@ table.dos-boot-sector-parameters tbody tr td:first-child {
 @media (min-width: tokens.$breakpoint-rail) {
   .dir {
     display: block;
+  }
+}
+
+// Touch: controls reach the target size without changing the density a pointer gets.
+@media (pointer: coarse) {
+  .path li > *,
+  .contact a,
+  .heading-anchor {
+    align-items: center;
+    display: inline-flex;
+    min-block-size: var(--target-size);
+  }
+
+  .heading-anchor {
+    margin-block: calc((var(--line-height-tight) * 1em - var(--target-size)) / 2);
+  }
+
+  .copy-button {
+    min-block-size: var(--target-size);
+  }
+
+  .toc a,
+  .dir a {
+    align-items: center;
+    display: flex;
+    min-block-size: var(--target-size);
+  }
+
+  .toc summary {
+    align-content: center;
   }
 }
 
