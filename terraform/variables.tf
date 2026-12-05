@@ -16,6 +16,11 @@ variable "domain" {
 variable "github_repository" {
   description = "GitHub repository (owner/name) whose main branch may assume the deploy role."
   type        = string
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", var.github_repository))
+    error_message = "github_repository must be owner/name with no wildcard, because a wildcard would let other repositories assume the deploy role."
+  }
 }
 
 variable "records" {
