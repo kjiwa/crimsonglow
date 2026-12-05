@@ -76,8 +76,8 @@ and every pull request, so run both before you open one. Preview with `make serv
 [`serve.rb`](https://github.com/jekyll/jekyll/blob/main/lib/jekyll/commands/serve.rb)), so
 `/~kjiwa/` would always 404.
 
-To screenshot seven pages at phone, tablet, laptop, desktop and wide (1920px) widths in light and dark under
-the production CSP, with [Playwright](https://playwright.dev) and a built site:
+To screenshot seven pages at phone, tablet, laptop, desktop and wide (1920px) widths in light and
+dark under the production CSP, with [Playwright](https://playwright.dev) and a built site:
 
 ```sh
 PLAYWRIGHT_MODULE=/path/to/node_modules/playwright/index.mjs \
