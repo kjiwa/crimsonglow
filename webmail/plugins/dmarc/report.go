@@ -19,6 +19,7 @@ const (
 	maxAttachmentBytes = 5 << 20
 	maxXMLBytes        = 10 << 20
 	windowDays         = 30
+	maxFutureSkew      = 48 * time.Hour
 )
 
 var errTooLarge = errors.New("dmarc: attachment too large")
@@ -288,7 +289,7 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 	seen := map[string]bool{}
 
 	for _, r := range reports {
-		if r.End.IsZero() || r.End.Unix() == 0 {
+		if r.End.IsZero() || r.End.Unix() == 0 || r.End.After(now.Add(maxFutureSkew)) {
 			s.Skipped++
 			continue
 		}
@@ -303,6 +304,10 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 		}
 		row := ReportRow{Org: r.Org, ID: r.ID, Domain: r.Domain, Policy: r.Policy, Begin: r.Begin, End: r.End}
 		for _, rec := range r.Records {
+			if rec.Count < 0 {
+				s.Skipped++
+				continue
+			}
 			src := bySource[rec.IP]
 			if src == nil {
 				src = &Source{IP: rec.IP, Orgs: []string{}, Dispositions: map[string]int{}}

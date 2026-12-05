@@ -253,3 +253,25 @@ func TestSummarizeSkipsAReportWithoutADateRange(t *testing.T) {
 		t.Errorf("reports: %d skipped: %d", len(s.Reports), s.Skipped)
 	}
 }
+
+func TestSummarizeSkipsARecordWithANegativeCount(t *testing.T) {
+	reports := decodeFixtures(t, "multi.xml")
+	reports[0].Records = append(reports[0].Records, Record{IP: "203.0.113.10", Count: -100, DKIM: "pass", SPF: "pass"})
+	s := summarize(reports, 0, now)
+	if s.Totals.Messages != 5 || s.Totals.Failed != 3 || s.Verdict.State != "failing" || s.Skipped != 1 {
+		t.Errorf("totals: %+v verdict: %+v skipped: %d", s.Totals, s.Verdict, s.Skipped)
+	}
+}
+
+func TestSummarizeSkipsAReportEndingInTheFuture(t *testing.T) {
+	reports := decodeFixtures(t, "google.xml")
+	reports[0].End = now.Add(maxFutureSkew + time.Hour)
+	s := summarize(reports, 0, now)
+	if len(s.Reports) != 0 || s.Skipped != 1 {
+		t.Errorf("reports: %d skipped: %d", len(s.Reports), s.Skipped)
+	}
+	reports[0].End = now.Add(maxFutureSkew - time.Hour)
+	if s := summarize(reports, 0, now); len(s.Reports) != 1 || s.Skipped != 0 {
+		t.Errorf("within tolerance: reports: %d skipped: %d", len(s.Reports), s.Skipped)
+	}
+}
