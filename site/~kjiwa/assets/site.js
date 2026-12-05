@@ -40,6 +40,13 @@
     });
   }
 
+  function syncScrollableCode() {
+    document.querySelectorAll(".content pre").forEach(function (pre) {
+      if (pre.scrollWidth > pre.clientWidth) pre.tabIndex = 0;
+      else pre.removeAttribute("tabindex");
+    });
+  }
+
   function headingLabel(heading) {
     var copy = heading.cloneNode(true);
     copy.querySelectorAll(".heading-anchor").forEach(function (anchor) {
@@ -55,7 +62,8 @@
     var group = null;
     var entries = [];
 
-    details.appendChild(el("summary", "", "On this page"));
+    var summary = el("summary", "", "On this page");
+    details.appendChild(summary);
     headings.forEach(function (heading) {
       var item = el("li");
       var link = el("a", "", headingLabel(heading));
@@ -78,8 +86,10 @@
     });
     details.appendChild(root);
 
+    // The wide layout pins the list open, so the summary is no control there.
     function syncOpen() {
       details.open = WIDE.matches;
+      summary.tabIndex = WIDE.matches ? -1 : 0;
     }
     syncOpen();
     WIDE.addEventListener("change", syncOpen);
@@ -157,6 +167,9 @@
       )
     );
     addCopyButtons();
+    syncScrollableCode();
+    window.addEventListener("resize", syncScrollableCode);
+    window.addEventListener("load", syncScrollableCode);
 
     var rail = document.querySelector(".toc-rail");
     if (!rail || headings.length < 3 || document.body.classList.contains("home")) return;
