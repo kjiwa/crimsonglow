@@ -1,12 +1,12 @@
-# AWS-0011: CloudFront has no WAF. The site is static content with no
-# dynamic endpoint to protect; WAF would add a standing monthly cost.
+# AWS-0011: CloudFront has no WAF. The distribution serves static files from
+# S3 and no dynamic endpoint; a web ACL is a standing monthly cost.
 AWS-0011
 
-# AWS-0132: S3 buckets use SSE-S3 (AES256). The buckets hold public site
-# content, Terraform state and mail backups; a customer managed key adds cost
-# and CloudFront origin access complexity without a threat it mitigates here.
+# AWS-0132: the buckets use SSE-S3, not a customer managed key. Their only
+# readers are this account's roles and its own CloudFront distribution, so a
+# key policy would separate nothing.
 AWS-0132
 
-# AWS-0095: the alerts topic is unencrypted. It carries alarm text only, and
-# a KMS key on it would need a policy letting CloudWatch publish.
+# AWS-0095: the alerts topic is unencrypted. It carries CloudWatch alarm text
+# and delivers it as email.
 AWS-0095
