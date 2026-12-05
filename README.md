@@ -10,7 +10,7 @@ mailbox backup, and the Terraform that runs them on AWS.
 | [`site/`](site/) | Jekyll source; `_site/` is the built output |
 | [`terraform/`](terraform/) | AWS infrastructure: S3, CloudFront, Route 53, IAM, webmail, mail backup |
 | [`webmail/`](webmail/) | Alps webmail: pinned upstream ref, theme and path patches, build config, DMARC plugin, Lambda launcher |
-| [`scripts/`](scripts/) | POSIX `sh` checks and tooling |
+| [`scripts/`](scripts/) | POSIX `sh` checks and tooling, plus Python and Node helpers |
 | [`docs/`](docs/) | [`ARCHITECTURE.md`](docs/ARCHITECTURE.md): what is deployed. [`MAIL.md`](docs/MAIL.md): webmail, backup, restore |
 | [`.github/`](.github/) | CI, deploy, weekly link check, Terraform checks, Dependabot |
 | [`LICENSE`](LICENSE), [`LICENSE-CONTENT`](LICENSE-CONTENT) | Licenses; see [License](#license) |
@@ -44,8 +44,9 @@ In a shell, quote it or prefix it (`cd "./~kjiwa"`): a bare `~kjiwa` expands to 
 - Go, matching [`ci.yml`](.github/workflows/ci.yml), plus `git` and `zip`, to build the webmail
   bundle.
 - `curl` and `dig` for the live checks.
-- ImageMagick 6 or 7, `python3` and an Arial-metric font to regenerate the social share card
-  only; see [`scripts/og-card.sh`](scripts/og-card.sh) for fonts and override variables.
+- `python3` for `make serve` and the social share card.
+- ImageMagick 6 or 7 and an Arial-metric font to regenerate the social share card only; see
+  [`scripts/og-card.sh`](scripts/og-card.sh) for fonts and override variables.
 
   ```sh
   brew install imagemagick                                # macOS
@@ -69,7 +70,7 @@ In a shell, quote it or prefix it (`cd "./~kjiwa"`): a bare `~kjiwa` expands to 
 | `make serve` | Serve `site/_site` at <http://localhost:8000/~kjiwa/> |
 
 [CI](.github/workflows/ci.yml) runs `make lint test check` and `make webmail` on every push to `main`
-and every pull request, so run all three before you open one. Preview with `make serve`, not
+and every pull request, so run both before you open one. Preview with `make serve`, not
 `jekyll serve`: Jekyll's dev server hides every path starting with `~` by design
 (`NondisclosureName => [".ht*", "~*"]` in
 [`serve.rb`](https://github.com/jekyll/jekyll/blob/main/lib/jekyll/commands/serve.rb)), so
@@ -116,10 +117,8 @@ Lambda function with ambient AWS credentials; CI runs it on every deploy.
 
 ## Deploy
 
-A push to `main` runs the checks, then the `deploy` job syncs `site/_site` to S3, invalidates
-CloudFront and uploads the webmail bundle, authenticated by GitHub OIDC with no stored keys; see
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#deploying). Preview a site sync without changing
-anything:
+A push to `main` deploys through CI; see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#deploying).
+Preview a site sync without changing anything:
 
 ```sh
 SITE_BUCKET=$(scripts/tf.sh output -raw site_bucket) \

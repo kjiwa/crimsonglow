@@ -35,9 +35,9 @@ redirect_pairs() {
 # URL's own Host header and TLS name, for probing a new origin before DNS moves.
 curl_site() {
   if [ -n "${CHECK_CONNECT_TO:-}" ]; then
-    curl -sS --connect-to "::$CHECK_CONNECT_TO:" "$@"
+    curl -sS --connect-timeout 10 --max-time 30 --connect-to "::$CHECK_CONNECT_TO:" "$@"
   else
-    curl -sS "$@"
+    curl -sS --connect-timeout 10 --max-time 30 "$@"
   fi
 }
 

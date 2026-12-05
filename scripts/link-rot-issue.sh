@@ -9,19 +9,32 @@ set -eu
 . "$(dirname "$0")/common.sh"
 
 LABEL=link-rot
-readonly LABEL
+# GitHub rejects issue bodies over 65,536 characters.
+MAX_OUTPUT_BYTES=60000
+readonly LABEL MAX_OUTPUT_BYTES
 
 _open_issue_number() {
   gh issue list --label "$LABEL" --state open --json number --jq '.[0].number // empty'
 }
 
+_output_text() {
+  if [ "$(wc -c <"$1")" -le "$MAX_OUTPUT_BYTES" ]; then
+    cat "$1"
+  else
+    # The cut can land inside a line or a multibyte character; drop that last line.
+    head -c "$MAX_OUTPUT_BYTES" "$1" | sed '$d'
+    printf '[output truncated near %s bytes; see the run for the rest]\n' "$MAX_OUTPUT_BYTES"
+  fi
+}
+
 _open() {
   _open_output="$1"
   _open_run_url="$2"
+  _open_text=$(_output_text "$_open_output")
   _open_body="Weekly link check found broken external links as of $(date -u +%Y-%m-%d).
 
 \`\`\`
-$(cat "$_open_output")
+$_open_text
 \`\`\`
 
 Run: $_open_run_url"

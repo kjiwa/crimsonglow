@@ -14,7 +14,9 @@ assert_dns() {
   _assert_dns_name="$2"
   _assert_dns_pattern="$3"
 
-  if ! dig +short "$_assert_dns_type" "$_assert_dns_name" | grep -qE "$_assert_dns_pattern"; then
+  _assert_dns_answer=$(dig +short "$_assert_dns_type" "$_assert_dns_name") ||
+    die "dig $_assert_dns_type $_assert_dns_name failed"
+  if ! printf '%s\n' "$_assert_dns_answer" | grep -qE "$_assert_dns_pattern"; then
     echo "check-mail: $_assert_dns_type $_assert_dns_name does not match '$_assert_dns_pattern'" >&2
     return 1
   fi
@@ -22,6 +24,7 @@ assert_dns() {
 }
 
 main() {
+  command -v dig >/dev/null 2>&1 || die "dig is required but not installed"
   _main_status=0
 
   assert_dns MX "$MAIL_DOMAIN" '^10 aspmx1\.migadu\.com\.$' || _main_status=1
