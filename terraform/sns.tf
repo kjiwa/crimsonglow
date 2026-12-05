@@ -1,3 +1,5 @@
+# Unencrypted: the topic carries CloudWatch alarm text and delivers it as email.
+#trivy:ignore:AWS-0095
 resource "aws_sns_topic" "this" {
   name = "crimsonglow-alerts"
 }

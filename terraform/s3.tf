@@ -16,6 +16,9 @@ resource "aws_s3_bucket_versioning" "tfstate" {
   }
 }
 
+# SSE-S3, not a customer managed key: only this account's roles read it, so a key policy
+# would separate nothing.
+#trivy:ignore:AWS-0132
 resource "aws_s3_bucket_server_side_encryption_configuration" "tfstate" {
   bucket = aws_s3_bucket.tfstate.id
 
@@ -97,6 +100,9 @@ resource "aws_s3_bucket_policy" "tfstate" {
 
 # this: the built site, served only through CloudFront.
 
+# SSE-S3, not a customer managed key: only this account's roles and its own distribution read it,
+# so a key policy would separate nothing.
+#trivy:ignore:AWS-0132
 resource "aws_s3_bucket" "this" {
   bucket = "crimsonglow-site"
 }
@@ -173,6 +179,9 @@ resource "aws_s3_bucket_versioning" "archive" {
   }
 }
 
+# SSE-S3, not a customer managed key: only this account's roles read it, so a key policy
+# would separate nothing.
+#trivy:ignore:AWS-0132
 resource "aws_s3_bucket_server_side_encryption_configuration" "archive" {
   bucket = aws_s3_bucket.archive.id
 

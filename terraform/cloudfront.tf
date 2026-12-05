@@ -71,6 +71,9 @@ resource "aws_cloudfront_response_headers_policy" "this" {
   }
 }
 
+# No WAF: the distribution serves static files from S3 and no dynamic endpoint, and a web ACL is a
+# standing monthly cost.
+#trivy:ignore:AWS-0011
 resource "aws_cloudfront_distribution" "this" {
   aliases         = [var.domain, "www.${var.domain}"]
   enabled         = true
