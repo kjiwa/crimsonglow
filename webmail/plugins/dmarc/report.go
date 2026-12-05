@@ -248,9 +248,12 @@ type Totals struct {
 	Failed   int `json:"failed"`
 }
 
-// Verdict state is "empty", "ready" or "failing".
+// Verdict state is "empty", "ready" or "failing". Advice is the policy a ready domain can move
+// to ("quarantine" or "reject"), or empty when there is nowhere further to go or the reports
+// disagree about the published policy.
 type Verdict struct {
 	State          string `json:"state"`
+	Advice         string `json:"advice"`
 	FailedMessages int    `json:"failedMessages"`
 	FailedSources  int    `json:"failedSources"`
 }
@@ -293,11 +296,25 @@ func plausibleCounts(records []Record) bool {
 	return true
 }
 
+// nextPolicy is the stronger policy a domain publishing only the given ones can move to.
+func nextPolicy(published map[string]bool) string {
+	switch {
+	case len(published) != 1:
+		return ""
+	case published["none"]:
+		return "quarantine"
+	case published["quarantine"]:
+		return "reject"
+	}
+	return ""
+}
+
 func summarize(reports []Report, skipped int, now time.Time) Summary {
 	s := Summary{Days: windowDays, Reports: []ReportRow{}, Sources: []Source{}, Skipped: skipped}
 	cutoff := now.AddDate(0, 0, -windowDays)
 	bySource := map[string]*Source{}
 	seen := map[string]bool{}
+	published := map[string]bool{}
 
 	for _, r := range reports {
 		if r.End.Unix() <= 0 || r.End.After(now.Add(maxFutureSkew)) {
@@ -331,6 +348,7 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 			}
 		}
 		s.Reports = append(s.Reports, row)
+		published[strings.ToLower(strings.TrimSpace(r.Policy))] = true
 	}
 
 	for _, src := range bySource {
@@ -361,6 +379,7 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 		s.Verdict.State = "empty"
 	case s.Totals.Failed == 0:
 		s.Verdict.State = "ready"
+		s.Verdict.Advice = nextPolicy(published)
 	default:
 		s.Verdict.State = "failing"
 	}

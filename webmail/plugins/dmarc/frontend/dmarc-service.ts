@@ -16,7 +16,12 @@ export interface DmarcSummary {
   sources: DmarcSource[];
   totals: { messages: number; dkim: number; spf: number; dmarc: number; failed: number };
   skipped: number;
-  verdict: { state: 'empty' | 'ready' | 'failing'; failedMessages: number; failedSources: number };
+  verdict: {
+    state: 'empty' | 'ready' | 'failing';
+    advice: '' | 'quarantine' | 'reject';
+    failedMessages: number;
+    failedSources: number;
+  };
 }
 
 class DmarcService {

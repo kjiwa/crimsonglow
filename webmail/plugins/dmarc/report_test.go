@@ -294,3 +294,39 @@ func TestSummarizeSkipsAReportEndingInTheFuture(t *testing.T) {
 		t.Errorf("within tolerance: reports: %d skipped: %d", len(s.Reports), s.Skipped)
 	}
 }
+
+func TestSummarizeAdvisesTheNextPolicy(t *testing.T) {
+	failing := decodeFixtures(t, "multi.xml")
+	for name, tc := range map[string]struct {
+		reports []Report
+		want    string
+	}{
+		"none":             {withPolicies(t, "none"), "quarantine"},
+		"quarantine":       {withPolicies(t, "quarantine"), "reject"},
+		"reject":           {withPolicies(t, "reject"), ""},
+		"mixed":            {withPolicies(t, "none", "reject"), ""},
+		"unknown":          {withPolicies(t, "monitor"), ""},
+		"missing":          {withPolicies(t, ""), ""},
+		"case and spacing": {withPolicies(t, " None "), "quarantine"},
+		"failing":          {failing, ""},
+		"nothing":          {nil, ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got := summarize(tc.reports, 0, now).Verdict.Advice; got != tc.want {
+				t.Errorf("advice %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func withPolicies(t *testing.T, policies ...string) []Report {
+	t.Helper()
+	var reports []Report
+	for i, policy := range policies {
+		r := decodeFixtures(t, "google.xml")[0]
+		r.ID = fmt.Sprint(i)
+		r.Policy = policy
+		reports = append(reports, r)
+	}
+	return reports
+}

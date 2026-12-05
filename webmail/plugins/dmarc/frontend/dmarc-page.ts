@@ -217,9 +217,9 @@ export class DmarcPage extends LitElement {
   }
 
   private renderVerdict(s: DmarcSummary) {
-    const { state, failedMessages, failedSources } = s.verdict;
+    const { state, advice, failedMessages, failedSources } = s.verdict;
     const text = state === 'ready'
-      ? this.t('dmarc.verdictReady')
+      ? [this.t('dmarc.verdictReady'), advice && this.t(`dmarc.verdictAdvice.${advice}`)].filter(Boolean).join(' ')
       : this.t('dmarc.verdictFailing', {
           messages: this.t('dmarc.messageCount', { count: failedMessages }),
           sources: this.t('dmarc.sourceCount', { count: failedSources })

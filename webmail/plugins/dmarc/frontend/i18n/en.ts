@@ -13,7 +13,11 @@ export default {
     passed: 'Passed DMARC',
     passedShare: '{percent}% of messages',
     failed: 'Failed DMARC',
-    verdictReady: 'Every message passed. Policy can move to quarantine.',
+    verdictReady: 'Every message passed.',
+    verdictAdvice: {
+      quarantine: 'Policy can move to quarantine.',
+      reject: 'Policy can move to reject.'
+    },
     verdictFailing: '{messages} from {sources} failed',
     sources: 'Sources',
     sourceIp: 'Source IP',
