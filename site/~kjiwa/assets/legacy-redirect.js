@@ -4,14 +4,15 @@ layout: null
 // Inbound links of the form /~kjiwa/#/slug still exist. Fragments never reach the
 // server, so a 301 can't fix them — this recovers the reader, not the link equity.
 (function () {
-  var slug = location.hash.replace(/^#\/?/, "").replace(/\/$/, "");
-  if (!slug) return;
+  var route = /^#\/([^/]+)\/?$/.exec(location.hash);
+  if (!route) return;
+  var slug = route[1];
   var legacy = {
 {%- for entry in site.data.redirects %}
     {{ entry[0] | split: "/" | last | remove: ".html" | jsonify }}: {{ entry[1] | jsonify }}{% unless forloop.last %},{% endunless %}
 {%- endfor %}
   };
-  if (legacy[slug]) {
+  if (Object.prototype.hasOwnProperty.call(legacy, slug)) {
     location.replace(legacy[slug]);
     return;
   }
