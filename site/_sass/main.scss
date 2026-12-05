@@ -100,7 +100,7 @@ body > header {
 
 .path li > * {
   display: inline-block;
-  padding: 0.5rem 0;
+  padding: var(--space-1) 0;
 }
 
 .path a,
@@ -148,6 +148,10 @@ main {
   container-type: inline-size;
 }
 
+.rail {
+  display: none;
+}
+
 .toc-rail {
   order: -1;
 }
@@ -173,7 +177,7 @@ article > h1 {
   grid-column: 1;
 }
 
-@media (max-width: 40rem) {
+@media (max-width: tokens.$breakpoint-narrow) {
   article {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -181,7 +185,7 @@ article > h1 {
 
 // Rail and main from 70rem; the contents column joins them from 80rem, left-aligned so
 // nothing floats away from the text on very wide screens.
-@media (min-width: 70rem) {
+@media (min-width: tokens.$breakpoint-rail) {
   .page {
     grid-template-columns: var(--rail-width) minmax(0, var(--measure));
     justify-content: start;
@@ -205,6 +209,7 @@ article > h1 {
 
   .rail {
     align-self: start;
+    display: block;
     max-height: calc(100vh - var(--space-4));
     overflow-y: auto;
     position: sticky;
@@ -212,7 +217,7 @@ article > h1 {
   }
 }
 
-@media (min-width: 80rem) {
+@media (min-width: tokens.$breakpoint-toc) {
   .page {
     grid-template-columns: var(--rail-width) minmax(0, var(--measure)) var(--toc-width);
   }
@@ -302,7 +307,7 @@ h4:hover .heading-anchor,
 
 @media (hover: none) {
   .heading-anchor {
-    opacity: 0.6;
+    opacity: 1;
   }
 }
 
@@ -453,7 +458,7 @@ h4:hover .heading-anchor,
   cursor: pointer;
   font-family: var(--font-mono);
   font-size: var(--font-size-xs);
-  min-height: 2.75rem;
+  min-height: var(--target-size);
   padding: var(--space-1) 0;
 }
 
@@ -486,7 +491,7 @@ h4:hover .heading-anchor,
   font-weight: 600;
 }
 
-@media (min-width: 80rem) {
+@media (min-width: tokens.$breakpoint-toc) {
   .toc {
     border-bottom: 0;
     margin-bottom: 0;
@@ -595,7 +600,7 @@ h4:hover .heading-anchor,
   color: var(--color-text-primary);
   font-family: var(--font-mono);
   font-size: var(--font-size-md);
-  min-height: 2.75rem;
+  min-height: var(--target-size);
   padding: 0 var(--space-1);
   width: 100%;
 }
@@ -662,7 +667,7 @@ h4:hover .heading-anchor,
 }
 
 // Six columns of values fit a 320px screen without breaking mid-number.
-@media (max-width: 40rem) {
+@media (max-width: tokens.$breakpoint-narrow) {
   .table tbody {
     font-size: var(--font-size-sm);
   }
@@ -718,7 +723,7 @@ h4:hover .heading-anchor,
   padding: var(--space-3) 0 var(--space-4);
 }
 
-@media (min-width: 70rem) {
+@media (min-width: tokens.$breakpoint-rail) {
   .rail .contact {
     display: block;
     margin-bottom: var(--space-3);
@@ -814,9 +819,35 @@ table.dos-boot-sector-parameters tbody tr td:first-child {
   font-weight: 600;
 }
 
-@media (min-width: 70rem) {
+@media (min-width: tokens.$breakpoint-rail) {
   .dir {
     display: block;
+  }
+}
+
+// Touch: controls reach the target size without changing the density a pointer gets.
+@media (pointer: coarse) {
+  .path li > *,
+  .contact a,
+  .heading-anchor {
+    align-items: center;
+    display: inline-flex;
+    min-block-size: var(--target-size);
+  }
+
+  .heading-anchor {
+    margin-block: calc((var(--line-height-tight) * 1em - var(--target-size)) / 2);
+  }
+
+  .copy-button {
+    min-block-size: var(--target-size);
+  }
+
+  .toc a,
+  .dir a {
+    align-items: center;
+    display: flex;
+    min-block-size: var(--target-size);
   }
 }
 

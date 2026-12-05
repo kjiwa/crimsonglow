@@ -1,3 +1,8 @@
+// Custom properties cannot sit in a media query, so breakpoints are Sass variables.
+$breakpoint-narrow: 40rem;
+$breakpoint-rail: 70rem;
+$breakpoint-toc: 80rem;
+
 :root {
   color-scheme: light dark;
 
@@ -54,7 +59,7 @@
   --toc-width: 15rem;
   --measure: 53rem;
   --figure-max-width: 640px;
-  --breakpoint-rail: 70rem;
+  --target-size: 2.75rem;
 }
 
 @media (prefers-color-scheme: dark) {
