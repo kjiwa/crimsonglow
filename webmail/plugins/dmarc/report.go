@@ -168,12 +168,18 @@ func isAttachment(e *message.Entity) bool {
 	return false
 }
 
+// readablePart reports whether NextPart returned a part alongside an error that only
+// says its charset or encoding is unknown.
+func readablePart(part *message.Entity, err error) bool {
+	return part != nil && (message.IsUnknownCharset(err) || message.IsUnknownEncoding(err))
+}
+
 func walk(e *message.Entity, reports *[]Report, skipped *int) {
 	if mr := e.MultipartReader(); mr != nil {
 		for {
 			part, err := mr.NextPart()
-			if err != nil {
-				if err != io.EOF && !message.IsUnknownCharset(err) {
+			if err != nil && !readablePart(part, err) {
+				if err != io.EOF {
 					*skipped++
 				}
 				return

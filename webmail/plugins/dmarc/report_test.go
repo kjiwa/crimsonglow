@@ -114,6 +114,18 @@ func TestDecodeMessageMultiRecord(t *testing.T) {
 	}
 }
 
+func TestDecodeMessageReadsPastAnUnknownCharsetPart(t *testing.T) {
+	raw := []byte("From: noreply@example.com\r\nMIME-Version: 1.0\r\n" +
+		"Content-Type: multipart/mixed; boundary=b\r\n\r\n" +
+		"--b\r\nContent-Type: text/plain; charset=x-unknown\r\n\r\nReport attached.\r\n" +
+		"--b\r\nContent-Type: text/xml; name=\"r.xml\"\r\nContent-Disposition: attachment; filename=\"r.xml\"\r\n\r\n" +
+		string(fixture(t, "google.xml")) + "\r\n--b--\r\n")
+	reports, skipped := decodeMessage(raw)
+	if skipped != 0 || len(reports) != 1 {
+		t.Fatalf("got %d reports, %d skipped", len(reports), skipped)
+	}
+}
+
 func TestDecodeMessageSkipsUnreadable(t *testing.T) {
 	tests := map[string][]byte{
 		"malformed xml":   mail("text/xml", "bad.xml", []byte("<feedback><record>")),
