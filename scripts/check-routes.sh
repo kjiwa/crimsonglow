@@ -32,13 +32,14 @@ assert_route() {
 assert_not_found() {
   _assert_not_found_url="$1"
 
-  _assert_not_found_status=$(fetch_headers "$_assert_not_found_url" |
+  _assert_not_found_page=$(curl_site "$_assert_not_found_url" -w '\nhttp_status: %{http_code}\n')
+  _assert_not_found_status=$(printf '%s\n' "$_assert_not_found_page" |
     sed -n 's/^http_status: //p')
   if [ "$_assert_not_found_status" != "404" ]; then
     echo "check-routes: $_assert_not_found_url expected 404, got $_assert_not_found_status" >&2
     return 1
   fi
-  if ! curl_site "$_assert_not_found_url" | grep -q 'Page Not Found'; then
+  if ! printf '%s\n' "$_assert_not_found_page" | grep -q 'Page Not Found'; then
     echo "check-routes: $_assert_not_found_url 404 body missing 'Page Not Found'" >&2
     return 1
   fi
