@@ -100,7 +100,7 @@ body > header {
 
 .path li > * {
   display: inline-block;
-  padding: 0.5rem 0;
+  padding: var(--space-1) 0;
 }
 
 .path a,
@@ -173,7 +173,7 @@ article > h1 {
   grid-column: 1;
 }
 
-@media (max-width: 40rem) {
+@media (max-width: tokens.$breakpoint-narrow) {
   article {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -181,7 +181,7 @@ article > h1 {
 
 // Rail and main from 70rem; the contents column joins them from 80rem, left-aligned so
 // nothing floats away from the text on very wide screens.
-@media (min-width: 70rem) {
+@media (min-width: tokens.$breakpoint-rail) {
   .page {
     grid-template-columns: var(--rail-width) minmax(0, var(--measure));
     justify-content: start;
@@ -212,7 +212,7 @@ article > h1 {
   }
 }
 
-@media (min-width: 80rem) {
+@media (min-width: tokens.$breakpoint-toc) {
   .page {
     grid-template-columns: var(--rail-width) minmax(0, var(--measure)) var(--toc-width);
   }
@@ -486,7 +486,7 @@ h4:hover .heading-anchor,
   font-weight: 600;
 }
 
-@media (min-width: 80rem) {
+@media (min-width: tokens.$breakpoint-toc) {
   .toc {
     border-bottom: 0;
     margin-bottom: 0;
@@ -662,7 +662,7 @@ h4:hover .heading-anchor,
 }
 
 // Six columns of values fit a 320px screen without breaking mid-number.
-@media (max-width: 40rem) {
+@media (max-width: tokens.$breakpoint-narrow) {
   .table tbody {
     font-size: var(--font-size-sm);
   }
@@ -718,7 +718,7 @@ h4:hover .heading-anchor,
   padding: var(--space-3) 0 var(--space-4);
 }
 
-@media (min-width: 70rem) {
+@media (min-width: tokens.$breakpoint-rail) {
   .rail .contact {
     display: block;
     margin-bottom: var(--space-3);
@@ -814,7 +814,7 @@ table.dos-boot-sector-parameters tbody tr td:first-child {
   font-weight: 600;
 }
 
-@media (min-width: 70rem) {
+@media (min-width: tokens.$breakpoint-rail) {
   .dir {
     display: block;
   }

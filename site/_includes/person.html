@@ -7,11 +7,11 @@ Person alone, which the posts' author field refers to by name and URL.
 {%- assign home_url = site.home | append: "/" -%}
 {%- capture person_fields -%}
 "@type": "Person",
-  "@id": {{ "/~kjiwa/#person" | absolute_url | jsonify }},
+  "@id": {{ site.home | append: "/#person" | absolute_url | jsonify }},
   "name": {{ site.title | jsonify }},
   "jobTitle": {{ site.job_title | jsonify }},
-  "url": {{ "/~kjiwa/" | absolute_url | jsonify }},
-  "image": {{ "/~kjiwa/assets/og-card.png" | absolute_url | jsonify }},
+  "url": {{ home_url | absolute_url | jsonify }},
+  "image": {{ site.home | append: "/assets/og-card.png" | absolute_url | jsonify }},
   "description": {{ site.description | strip | jsonify }},
   "knowsAbout": {{ site.knows_about | jsonify }},
   "sameAs": {{ site.data.profiles | map: "url" | jsonify }}
