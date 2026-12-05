@@ -7,6 +7,7 @@ import (
 	"encoding/xml"
 	"errors"
 	"io"
+	"math"
 	"mime"
 	"sort"
 	"strings"
@@ -19,7 +20,10 @@ const (
 	maxAttachmentBytes = 5 << 20
 	maxXMLBytes        = 10 << 20
 	windowDays         = 30
-	maxFutureSkew      = 48 * time.Hour
+	// Days of reports before the page advises a stronger policy: about two weeks of daily
+	// reports, so a sender that mails less often than daily has had time to show up.
+	adviceDays    = 14
+	maxFutureSkew = 48 * time.Hour
 	// No one source sends this many messages, and sums of counts this size cannot overflow.
 	maxRecordCount = 1 << 32
 )
@@ -246,10 +250,14 @@ type Totals struct {
 	Failed   int `json:"failed"`
 }
 
-// Verdict state is "empty", "ready" or "failing"; Advice is nextPolicy's answer when ready.
+// Verdict state is "empty", "ready" or "failing". When ready, Advice is nextPolicy's answer,
+// unless Held says why it is withheld: "days" (fewer than AdviceDays reported) or "skipped".
 type Verdict struct {
 	State          string `json:"state"`
 	Advice         string `json:"advice"`
+	Held           string `json:"held"`
+	ReportedDays   int    `json:"reportedDays"`
+	AdviceDays     int    `json:"adviceDays"`
 	FailedMessages int    `json:"failedMessages"`
 	FailedSources  int    `json:"failedSources"`
 }
@@ -304,6 +312,28 @@ func nextPolicy(published string) string {
 	return ""
 }
 
+// reportedDays counts the whole days from the earliest report's start to the latest's end.
+// Daily reports end a second before midnight, so the count rounds.
+func reportedDays(first, last time.Time) int {
+	return int(math.Round(last.Sub(first).Hours() / 24))
+}
+
+// advise gives next as the advice only once the reports are complete enough to trust.
+func (v *Verdict) advise(next string, days, skipped int) {
+	if next == "" {
+		return
+	}
+	v.ReportedDays, v.AdviceDays = days, adviceDays
+	switch {
+	case skipped > 0:
+		v.Held = "skipped"
+	case days < adviceDays:
+		v.Held = "days"
+	default:
+		v.Advice = next
+	}
+}
+
 func summarize(reports []Report, skipped int, now time.Time) Summary {
 	s := Summary{Days: windowDays, Reports: []ReportRow{}, Sources: []Source{}, Skipped: skipped}
 	cutoff := now.AddDate(0, 0, -windowDays)
@@ -312,6 +342,7 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 	// The newest report that names a policy says what the domain publishes now.
 	var published string
 	var publishedAt time.Time
+	var first, last time.Time
 
 	for _, r := range reports {
 		if r.End.Unix() <= 0 || r.End.After(now.Add(maxFutureSkew)) {
@@ -345,6 +376,19 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 		if r.Policy != "" && r.End.After(publishedAt) {
 			published, publishedAt = r.Policy, r.End
 		}
+		begin := r.Begin
+		if begin.Before(cutoff) {
+			begin = cutoff
+		}
+		if begin.After(r.End) {
+			begin = r.End
+		}
+		if first.IsZero() || begin.Before(first) {
+			first = begin
+		}
+		if r.End.After(last) {
+			last = r.End
+		}
 	}
 
 	for _, src := range bySource {
@@ -372,7 +416,7 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 		s.Verdict.State = "empty"
 	case s.Totals.Failed == 0:
 		s.Verdict.State = "ready"
-		s.Verdict.Advice = nextPolicy(published)
+		s.Verdict.advise(nextPolicy(published), reportedDays(first, last), s.Skipped)
 	default:
 		s.Verdict.State = "failing"
 	}

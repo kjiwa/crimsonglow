@@ -18,6 +18,9 @@ export default {
       quarantine: 'Policy can move to quarantine.',
       reject: 'Policy can move to reject.'
     },
+    adviceHeldDays: 'Advice on a stronger policy waits for {needed} of reports; these cover {reported}.',
+    adviceHeldSkipped: 'Advice on a stronger policy waits until every report can be read.',
+    dayCount: { one: '{count} day', other: '{count} days' },
     verdictFailing: '{messages} from {sources} failed',
     sources: 'Sources',
     sourceIp: 'Source IP',

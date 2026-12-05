@@ -323,7 +323,36 @@ func TestSummarizeAdvisesTheNextPolicy(t *testing.T) {
 	}
 }
 
-// withPolicies returns one report per policy, oldest first.
+func TestSummarizeHoldsAdviceUntilTheEvidenceIsComplete(t *testing.T) {
+	for name, tc := range map[string]struct {
+		days    int
+		skipped int
+		want    Verdict
+	}{
+		"one day":      {1, 0, Verdict{State: "ready", Held: "days", ReportedDays: 1, AdviceDays: adviceDays}},
+		"short":        {adviceDays - 1, 0, Verdict{State: "ready", Held: "days", ReportedDays: adviceDays - 1, AdviceDays: adviceDays}},
+		"enough":       {adviceDays, 0, Verdict{State: "ready", Advice: "quarantine", ReportedDays: adviceDays, AdviceDays: adviceDays}},
+		"whole window": {windowDays + 5, 0, Verdict{State: "ready", Advice: "quarantine", ReportedDays: windowDays, AdviceDays: adviceDays}},
+		"skipped":      {adviceDays, 1, Verdict{State: "ready", Held: "skipped", ReportedDays: adviceDays, AdviceDays: adviceDays}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := decodeFixtures(t, "google.xml")[0]
+			r.Begin = r.End.Add(time.Second - time.Duration(tc.days)*24*time.Hour)
+			if got := summarize([]Report{r}, tc.skipped, now).Verdict; got != tc.want {
+				t.Errorf("verdict %+v, want %+v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestSummarizeGivesNoAdviceAfterReject(t *testing.T) {
+	reports := withPolicies(t, "reject")
+	if v := summarize(reports, 1, now).Verdict; v.Advice != "" || v.Held != "" {
+		t.Errorf("verdict %+v", v)
+	}
+}
+
+// withPolicies returns one report per policy, oldest first, covering enough days for advice.
 func withPolicies(t *testing.T, policies ...string) []Report {
 	t.Helper()
 	var reports []Report
@@ -332,6 +361,7 @@ func withPolicies(t *testing.T, policies ...string) []Report {
 		r.ID = fmt.Sprint(i)
 		r.Policy = policy
 		r.End = r.End.Add(time.Duration(i-len(policies)) * time.Hour)
+		r.Begin = r.End.Add(-adviceDays * 24 * time.Hour)
 		reports = append(reports, r)
 	}
 	return reports
