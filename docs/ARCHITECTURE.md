@@ -36,8 +36,7 @@ flowchart LR
   takes effect with `scripts/tf.sh apply`. A missing page returns the site's own 404. A
   response-headers policy adds HSTS, a content security policy and the other security headers.
 - **Webmail.** API Gateway fronts a single Lambda function that runs Alps behind the Lambda Web
-  Adapter. Alps keeps no state: it signs in to Migadu over IMAP and SMTP and stores a user's
-  settings in the mailbox. The stage throttles total load. Operation: [`MAIL.md`](MAIL.md).
+  Adapter. State and limits: [`MAIL.md`](MAIL.md#webmail).
 - **Mail delivery.** MX records point at Migadu; SPF, DKIM and DMARC records in the same zone
   authorise it. AWS never sees a message in transit.
 
