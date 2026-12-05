@@ -8,6 +8,7 @@ import { dmarcService } from './dmarc-service';
 import type { DmarcSource, DmarcSummary } from './dmarc-service';
 
 const MOBILE_MAX_WIDTH = 768;
+const RECEIVER_ACTIONS = new Set(['none', 'quarantine', 'reject']);
 
 @customElement('alps-dmarc-page')
 export class DmarcPage extends LitElement {
@@ -53,8 +54,9 @@ export class DmarcPage extends LitElement {
       font-family: var(--font-heading);
       font-size: 24px;
       overflow-wrap: anywhere;
+      width: fit-content;
+      max-width: 100%;
     }
-    h1 { width: fit-content; max-width: 100%; }
     h1:focus { outline: none; }
     h1:focus-visible {
       outline: 2px solid var(--accent-color);
@@ -165,6 +167,14 @@ export class DmarcPage extends LitElement {
     this.shadowRoot?.querySelector<HTMLElement>('h1')?.focus();
   }
 
+  // The retry button is gone once loading starts, which drops focus to body; a user who
+  // has since moved elsewhere keeps their place.
+  private retry = async () => {
+    await this.load();
+    await this.updateComplete;
+    if (document.activeElement === document.body) this.focusHeading();
+  };
+
   private async load() {
     this.loading = true;
     this.failed = false;
@@ -216,9 +226,9 @@ export class DmarcPage extends LitElement {
   }
 
   private renderVerdict(s: DmarcSummary) {
-    const { state, failedMessages, failedSources } = s.verdict;
+    const { state, advice, failedMessages, failedSources } = s.verdict;
     const text = state === 'ready'
-      ? this.t('dmarc.verdictReady')
+      ? [this.t('dmarc.verdictReady'), advice && this.t(`dmarc.verdictAdvice.${advice}`)].filter(Boolean).join(' ')
       : this.t('dmarc.verdictFailing', {
           messages: this.t('dmarc.messageCount', { count: failedMessages }),
           sources: this.t('dmarc.sourceCount', { count: failedSources })
@@ -230,9 +240,17 @@ export class DmarcPage extends LitElement {
     return this.t('dmarc.ofTotal', { passed: this.num(passed), total: this.num(total) });
   }
 
+  private action(disposition: string): string {
+    if (!disposition) return this.t('dmarc.actionMissing');
+    return RECEIVER_ACTIONS.has(disposition)
+      ? this.t(`dmarc.actions.${disposition}`)
+      : this.t('dmarc.actionOther', { value: disposition });
+  }
+
   private renderSource(src: DmarcSource) {
-    const dispositions = Object.entries(src.dispositions)
-      .map(([name, count]) => `${name} ${this.num(count)}`)
+    const outcomes = Object.entries(src.dispositions);
+    const actions = outcomes
+      .map(([name, count]) => outcomes.length > 1 ? `${this.action(name)} ${this.num(count)}` : this.action(name))
       .join(', ');
     return html`
       <tr>
@@ -244,7 +262,7 @@ export class DmarcPage extends LitElement {
         <td data-label=${this.t('dmarc.colDmarc')} class=${src.dmarc < src.messages ? 'fail' : ''}>
           <span>${this.ofTotal(src.dmarc, src.messages)}</span>
         </td>
-        <td data-label=${this.t('dmarc.colDisposition')}><span>${dispositions}</span></td>
+        <td data-label=${this.t('dmarc.colAction')}><span>${actions}</span></td>
       </tr>
     `;
   }
@@ -262,7 +280,7 @@ export class DmarcPage extends LitElement {
               <th scope="col">${this.t('dmarc.colDkim')}</th>
               <th scope="col">${this.t('dmarc.colSpf')}</th>
               <th scope="col">${this.t('dmarc.colDmarc')}</th>
-              <th scope="col">${this.t('dmarc.colDisposition')}</th>
+              <th scope="col">${this.t('dmarc.colAction')}</th>
             </tr>
           </thead>
           <tbody>${s.sources.map(src => this.renderSource(src))}</tbody>
@@ -278,7 +296,7 @@ export class DmarcPage extends LitElement {
       return html`
         <div class="state" role="alert">
           <p>${this.t('dmarc.error')}</p>
-          <button @click=${() => this.load()}>${this.t('dmarc.retry')}</button>
+          <button @click=${this.retry}>${this.t('dmarc.retry')}</button>
         </div>
       `;
     }

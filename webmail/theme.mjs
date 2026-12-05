@@ -51,7 +51,8 @@ const colors = (t, isDark) => ({
   "text-sender-read": t["color-text-muted"],
   "text-secondary": t["color-text-muted"],
   "text-muted": t["color-text-muted"],
-  "border-color": mix(t["color-text-muted"], 25, t["color-canvas"]),
+  // Alps draws input borders with this, and they need 3:1 against the canvas.
+  "border-color": mix(t["color-text-muted"], isDark ? 56 : 64, t["color-canvas"]),
   // The dark link colour is too light to carry white button text; blend it toward the
   // header blue until both the text on it and the button on the page clear ~4.4:1.
   "accent-color": isDark ? mix(t["color-link"], 70, t["color-header-bg"]) : t["color-link"],

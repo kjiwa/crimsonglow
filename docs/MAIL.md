@@ -70,7 +70,8 @@ if header :contains "subject" "Report Domain: crimsonglow.ca" {
 
 The DMARC tab reads that folder: the last 30 days of reports by report date, the newest 200
 messages at most. It totals messages that passed DMARC, lists each sending IP with its DKIM, SPF and
-DMARC results, and ends in a verdict. Attachments it cannot read (malformed, over 5 MiB, or
+DMARC results, and ends in a verdict that, once everything passes, names the policy to move to
+from the one the newest report shows published. Attachments it cannot read (malformed, over 5 MiB, or
 decompressing past 10 MiB) or cannot trust (no end date, an end date more than two days ahead, or
 an impossible message count) are skipped and counted at the foot of the page.
 

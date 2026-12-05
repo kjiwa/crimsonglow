@@ -5,8 +5,10 @@ import (
 	"bytes"
 	"compress/gzip"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"os"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -191,7 +193,7 @@ func decodeFixtures(t *testing.T, names ...string) []Report {
 func TestSummarizeAggregatesAcrossReports(t *testing.T) {
 	s := summarize(decodeFixtures(t, "google.xml", "multi.xml"), 0, now)
 
-	if s.Totals != (Totals{Messages: 9, DKIM: 6, SPF: 4, DMARC: 6, Failed: 3}) {
+	if s.Totals != (Totals{Messages: 9, DMARC: 6, Failed: 3}) {
 		t.Errorf("totals: %+v", s.Totals)
 	}
 	if len(s.Reports) != 2 || s.Reports[0].Messages+s.Reports[1].Messages != 9 {
@@ -292,5 +294,89 @@ func TestSummarizeSkipsAReportEndingInTheFuture(t *testing.T) {
 	reports[0].End = now.Add(maxFutureSkew - time.Hour)
 	if s := summarize(reports, 0, now); len(s.Reports) != 1 || s.Skipped != 0 {
 		t.Errorf("within tolerance: reports: %d skipped: %d", len(s.Reports), s.Skipped)
+	}
+}
+
+func TestSummarizeAdvisesTheNextPolicy(t *testing.T) {
+	failing := decodeFixtures(t, "multi.xml")
+	for name, tc := range map[string]struct {
+		reports []Report
+		want    string
+	}{
+		"none":                   {withPolicies(t, "none"), "quarantine"},
+		"quarantine":             {withPolicies(t, "quarantine"), "reject"},
+		"reject":                 {withPolicies(t, "reject"), ""},
+		"raised to quarantine":   {withPolicies(t, "none", "quarantine"), "reject"},
+		"lowered to none":        {withPolicies(t, "quarantine", "none"), "quarantine"},
+		"raised to reject":       {withPolicies(t, "none", "reject"), ""},
+		"unknown":                {withPolicies(t, "monitor"), ""},
+		"newest names no policy": {withPolicies(t, "none", ""), "quarantine"},
+		"missing":                {withPolicies(t, ""), ""},
+		"failing":                {failing, ""},
+		"nothing":                {nil, ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got := summarize(tc.reports, 0, now).Verdict.Advice; got != tc.want {
+				t.Errorf("advice %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+// withPolicies returns one report per policy, oldest first.
+func withPolicies(t *testing.T, policies ...string) []Report {
+	t.Helper()
+	var reports []Report
+	for i, policy := range policies {
+		r := decodeFixtures(t, "google.xml")[0]
+		r.ID = fmt.Sprint(i)
+		r.Policy = policy
+		r.End = r.End.Add(time.Duration(i-len(policies)) * time.Hour)
+		reports = append(reports, r)
+	}
+	return reports
+}
+
+func TestParseReportFoldsKeywordCaseAndSpacing(t *testing.T) {
+	data := strings.NewReplacer(
+		"<p>none</p>", "<p> None </p>",
+		"<disposition>none</disposition>", "<disposition>\n None\n</disposition>",
+	).Replace(string(fixture(t, "google.xml")))
+	r, err := parseReport([]byte(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Policy != "none" || r.Records[0].Disposition != "none" {
+		t.Errorf("policy %q, disposition %q", r.Policy, r.Records[0].Disposition)
+	}
+}
+
+func TestSummaryCarriesNoUnreadKeys(t *testing.T) {
+	data, err := json.Marshal(summarize(decodeFixtures(t, "google.xml"), 0, now))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got struct {
+		Reports []map[string]any `json:"reports"`
+		Totals  map[string]any   `json:"totals"`
+	}
+	if err := json.Unmarshal(data, &got); err != nil {
+		t.Fatal(err)
+	}
+	for name, tc := range map[string]struct {
+		got  map[string]any
+		want string
+	}{
+		"report row": {got.Reports[0], "id messages org"},
+		"totals":     {got.Totals, "dmarc failed messages"},
+	} {
+		keys := make([]string, 0, len(tc.got))
+		for key := range tc.got {
+			keys = append(keys, key)
+		}
+		sort.Strings(keys)
+		if joined := strings.Join(keys, " "); joined != tc.want {
+			t.Errorf("%s carries %q, want %q", name, joined, tc.want)
+		}
 	}
 }

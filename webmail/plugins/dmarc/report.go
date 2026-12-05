@@ -75,6 +75,11 @@ type feedback struct {
 	} `xml:"record"`
 }
 
+// keyword folds the case and spacing reporters vary in a policy or disposition.
+func keyword(s string) string {
+	return strings.ToLower(strings.TrimSpace(s))
+}
+
 func parseReport(data []byte) (Report, error) {
 	var f feedback
 	if err := xml.Unmarshal(data, &f); err != nil {
@@ -84,7 +89,7 @@ func parseReport(data []byte) (Report, error) {
 		Org:    f.Metadata.Org,
 		ID:     f.Metadata.ID,
 		Domain: f.Policy.Domain,
-		Policy: f.Policy.P,
+		Policy: keyword(f.Policy.P),
 		Begin:  time.Unix(f.Metadata.Range.Begin, 0).UTC(),
 		End:    time.Unix(f.Metadata.Range.End, 0).UTC(),
 	}
@@ -92,7 +97,7 @@ func parseReport(data []byte) (Report, error) {
 		e := rec.Row.Evaluated
 		r.Records = append(r.Records, Record{
 			IP: rec.Row.IP, Count: rec.Row.Count,
-			Disposition: e.Disposition, DKIM: e.DKIM, SPF: e.SPF,
+			Disposition: keyword(e.Disposition), DKIM: e.DKIM, SPF: e.SPF,
 		})
 	}
 	return r, nil
@@ -219,14 +224,9 @@ func decodeMessage(raw []byte) ([]Report, int) {
 
 // ReportRow is one report in the response.
 type ReportRow struct {
-	Org      string    `json:"org"`
-	ID       string    `json:"id"`
-	Domain   string    `json:"domain"`
-	Policy   string    `json:"policy"`
-	Begin    time.Time `json:"begin"`
-	End      time.Time `json:"end"`
-	Messages int       `json:"messages"`
-	Passed   int       `json:"passed"`
+	Org      string `json:"org"`
+	ID       string `json:"id"`
+	Messages int    `json:"messages"`
 }
 
 // Source aggregates every record from one sending IP.
@@ -242,15 +242,14 @@ type Source struct {
 
 type Totals struct {
 	Messages int `json:"messages"`
-	DKIM     int `json:"dkim"`
-	SPF      int `json:"spf"`
 	DMARC    int `json:"dmarc"`
 	Failed   int `json:"failed"`
 }
 
-// Verdict state is "empty", "ready" or "failing".
+// Verdict state is "empty", "ready" or "failing"; Advice is nextPolicy's answer when ready.
 type Verdict struct {
 	State          string `json:"state"`
+	Advice         string `json:"advice"`
 	FailedMessages int    `json:"failedMessages"`
 	FailedSources  int    `json:"failedSources"`
 }
@@ -293,11 +292,26 @@ func plausibleCounts(records []Record) bool {
 	return true
 }
 
+// nextPolicy is the stronger policy a domain can move to from the one it publishes, or empty
+// when that is reject or unknown.
+func nextPolicy(published string) string {
+	switch published {
+	case "none":
+		return "quarantine"
+	case "quarantine":
+		return "reject"
+	}
+	return ""
+}
+
 func summarize(reports []Report, skipped int, now time.Time) Summary {
 	s := Summary{Days: windowDays, Reports: []ReportRow{}, Sources: []Source{}, Skipped: skipped}
 	cutoff := now.AddDate(0, 0, -windowDays)
 	bySource := map[string]*Source{}
 	seen := map[string]bool{}
+	// The newest report that names a policy says what the domain publishes now.
+	var published string
+	var publishedAt time.Time
 
 	for _, r := range reports {
 		if r.End.Unix() <= 0 || r.End.After(now.Add(maxFutureSkew)) {
@@ -317,7 +331,7 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 			}
 			seen[key] = true
 		}
-		row := ReportRow{Org: r.Org, ID: r.ID, Domain: r.Domain, Policy: r.Policy, Begin: r.Begin, End: r.End}
+		row := ReportRow{Org: r.Org, ID: r.ID}
 		for _, rec := range r.Records {
 			src := bySource[rec.IP]
 			if src == nil {
@@ -326,18 +340,16 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 			}
 			addRecord(src, r.Org, rec)
 			row.Messages += rec.Count
-			if rec.passed() {
-				row.Passed += rec.Count
-			}
 		}
 		s.Reports = append(s.Reports, row)
+		if r.Policy != "" && r.End.After(publishedAt) {
+			published, publishedAt = r.Policy, r.End
+		}
 	}
 
 	for _, src := range bySource {
 		sort.Strings(src.Orgs)
 		s.Totals.Messages += src.Messages
-		s.Totals.DKIM += src.DKIM
-		s.Totals.SPF += src.SPF
 		s.Totals.DMARC += src.DMARC
 		if src.DMARC < src.Messages {
 			s.Verdict.FailedSources++
@@ -347,7 +359,6 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 	s.Totals.Failed = s.Totals.Messages - s.Totals.DMARC
 	s.Verdict.FailedMessages = s.Totals.Failed
 
-	sort.Slice(s.Reports, func(i, j int) bool { return s.Reports[i].End.After(s.Reports[j].End) })
 	sort.Slice(s.Sources, func(i, j int) bool {
 		a, b := s.Sources[i], s.Sources[j]
 		if a.Messages != b.Messages {
@@ -361,6 +372,7 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 		s.Verdict.State = "empty"
 	case s.Totals.Failed == 0:
 		s.Verdict.State = "ready"
+		s.Verdict.Advice = nextPolicy(published)
 	default:
 		s.Verdict.State = "failing"
 	}
