@@ -54,8 +54,9 @@ export class DmarcPage extends LitElement {
       font-family: var(--font-heading);
       font-size: 24px;
       overflow-wrap: anywhere;
+      width: fit-content;
+      max-width: 100%;
     }
-    h1 { width: fit-content; max-width: 100%; }
     h1:focus { outline: none; }
     h1:focus-visible {
       outline: 2px solid var(--accent-color);
@@ -165,6 +166,12 @@ export class DmarcPage extends LitElement {
   private focusHeading() {
     this.shadowRoot?.querySelector<HTMLElement>('h1')?.focus();
   }
+
+  private retry = async () => {
+    await this.load();
+    await this.updateComplete;
+    this.focusHeading();
+  };
 
   private async load() {
     this.loading = true;
@@ -286,7 +293,7 @@ export class DmarcPage extends LitElement {
       return html`
         <div class="state" role="alert">
           <p>${this.t('dmarc.error')}</p>
-          <button @click=${() => this.load()}>${this.t('dmarc.retry')}</button>
+          <button @click=${this.retry}>${this.t('dmarc.retry')}</button>
         </div>
       `;
     }
