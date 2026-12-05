@@ -42,8 +42,8 @@ variable "records" {
   }
 
   validation {
-    condition     = alltrue([for r in var.records : r.alias == null || contains(["site", "webmail"], r.alias)])
-    error_message = "Each record alias must be \"site\" or \"webmail\", the alias targets defined in locals.tf."
+    condition     = alltrue([for r in var.records : r.alias == null || contains(keys(local.alias_targets), r.alias)])
+    error_message = "Each record alias must be a key of the alias targets in locals.tf, because the record has no target to point at otherwise."
   }
 }
 
