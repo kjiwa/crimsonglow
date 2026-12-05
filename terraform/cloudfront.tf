@@ -26,11 +26,10 @@ resource "aws_cloudfront_response_headers_policy" "this" {
   name = "crimsonglow-security-headers"
 
   security_headers_config {
-    # -- No includeSubDomains: subdomains such as mail do not all serve valid HTTPS.
-    # -- No preload either, which requires includeSubDomains.
+    # No preload: leaving the browser preload list takes months.
     strict_transport_security {
       access_control_max_age_sec = 31536000
-      include_subdomains         = false
+      include_subdomains         = true
       preload                    = false
       override                   = true
     }
