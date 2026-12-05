@@ -114,6 +114,18 @@ func TestDecodeMessageMultiRecord(t *testing.T) {
 	}
 }
 
+func TestDecodeMessageReadsPastAnUnknownCharsetPart(t *testing.T) {
+	raw := []byte("From: noreply@example.com\r\nMIME-Version: 1.0\r\n" +
+		"Content-Type: multipart/mixed; boundary=b\r\n\r\n" +
+		"--b\r\nContent-Type: text/plain; charset=x-unknown\r\n\r\nReport attached.\r\n" +
+		"--b\r\nContent-Type: text/xml; name=\"r.xml\"\r\nContent-Disposition: attachment; filename=\"r.xml\"\r\n\r\n" +
+		string(fixture(t, "google.xml")) + "\r\n--b--\r\n")
+	reports, skipped := decodeMessage(raw)
+	if skipped != 0 || len(reports) != 1 {
+		t.Fatalf("got %d reports, %d skipped", len(reports), skipped)
+	}
+}
+
 func TestDecodeMessageSkipsUnreadable(t *testing.T) {
 	tests := map[string][]byte{
 		"malformed xml":   mail("text/xml", "bad.xml", []byte("<feedback><record>")),
@@ -239,5 +251,46 @@ func TestSummarizeSkipsAReportWithoutADateRange(t *testing.T) {
 	s := summarize(reports, 0, now)
 	if len(s.Reports) != 0 || s.Skipped != 1 {
 		t.Errorf("reports: %d skipped: %d", len(s.Reports), s.Skipped)
+	}
+}
+
+func TestDecodeMessageReadsAnUnknownTransferEncoding(t *testing.T) {
+	attachment := "Content-Type: text/xml; name=\"r.xml\"\r\nContent-Disposition: attachment; filename=\"r.xml\"\r\n"
+	for name, raw := range map[string]string{
+		"top level": "From: noreply@example.com\r\nMIME-Version: 1.0\r\nContent-Transfer-Encoding: x-unknown\r\n" +
+			attachment + "\r\n" + string(fixture(t, "google.xml")),
+		"earlier part": "From: noreply@example.com\r\nMIME-Version: 1.0\r\n" +
+			"Content-Type: multipart/mixed; boundary=b\r\n\r\n" +
+			"--b\r\nContent-Type: text/plain\r\nContent-Transfer-Encoding: x-unknown\r\n\r\nReport attached.\r\n" +
+			"--b\r\n" + attachment + "\r\n" + string(fixture(t, "google.xml")) + "\r\n--b--\r\n",
+	} {
+		reports, skipped := decodeMessage([]byte(raw))
+		if skipped != 0 || len(reports) != 1 {
+			t.Errorf("%s: got %d reports, %d skipped", name, len(reports), skipped)
+		}
+	}
+}
+
+func TestSummarizeSkipsAReportWithAnImplausibleCount(t *testing.T) {
+	for _, count := range []int{-100, maxRecordCount + 1} {
+		reports := decodeFixtures(t, "multi.xml")
+		reports[0].Records = append(reports[0].Records, Record{IP: "203.0.113.10", Count: count, DKIM: "pass", SPF: "pass"})
+		s := summarize(reports, 0, now)
+		if len(s.Reports) != len(reports)-1 || s.Skipped != 1 {
+			t.Errorf("count %d: reports: %d skipped: %d", count, len(s.Reports), s.Skipped)
+		}
+	}
+}
+
+func TestSummarizeSkipsAReportEndingInTheFuture(t *testing.T) {
+	reports := decodeFixtures(t, "google.xml")
+	reports[0].End = now.Add(maxFutureSkew + time.Hour)
+	s := summarize(reports, 0, now)
+	if len(s.Reports) != 0 || s.Skipped != 1 {
+		t.Errorf("reports: %d skipped: %d", len(s.Reports), s.Skipped)
+	}
+	reports[0].End = now.Add(maxFutureSkew - time.Hour)
+	if s := summarize(reports, 0, now); len(s.Reports) != 1 || s.Skipped != 0 {
+		t.Errorf("within tolerance: reports: %d skipped: %d", len(s.Reports), s.Skipped)
 	}
 }
