@@ -8,6 +8,7 @@ import { dmarcService } from './dmarc-service';
 import type { DmarcSource, DmarcSummary } from './dmarc-service';
 
 const MOBILE_MAX_WIDTH = 768;
+const RECEIVER_ACTIONS = new Set(['none', 'quarantine', 'reject']);
 
 @customElement('alps-dmarc-page')
 export class DmarcPage extends LitElement {
@@ -230,9 +231,16 @@ export class DmarcPage extends LitElement {
     return this.t('dmarc.ofTotal', { passed: this.num(passed), total: this.num(total) });
   }
 
+  private action(disposition: string): string {
+    return RECEIVER_ACTIONS.has(disposition)
+      ? this.t(`dmarc.actions.${disposition}`)
+      : this.t('dmarc.actionOther', { value: disposition });
+  }
+
   private renderSource(src: DmarcSource) {
-    const dispositions = Object.entries(src.dispositions)
-      .map(([name, count]) => `${name} ${this.num(count)}`)
+    const outcomes = Object.entries(src.dispositions);
+    const actions = outcomes
+      .map(([name, count]) => outcomes.length > 1 ? `${this.action(name)} ${this.num(count)}` : this.action(name))
       .join(', ');
     return html`
       <tr>
@@ -244,7 +252,7 @@ export class DmarcPage extends LitElement {
         <td data-label=${this.t('dmarc.colDmarc')} class=${src.dmarc < src.messages ? 'fail' : ''}>
           <span>${this.ofTotal(src.dmarc, src.messages)}</span>
         </td>
-        <td data-label=${this.t('dmarc.colDisposition')}><span>${dispositions}</span></td>
+        <td data-label=${this.t('dmarc.colAction')}><span>${actions}</span></td>
       </tr>
     `;
   }
@@ -262,7 +270,7 @@ export class DmarcPage extends LitElement {
               <th scope="col">${this.t('dmarc.colDkim')}</th>
               <th scope="col">${this.t('dmarc.colSpf')}</th>
               <th scope="col">${this.t('dmarc.colDmarc')}</th>
-              <th scope="col">${this.t('dmarc.colDisposition')}</th>
+              <th scope="col">${this.t('dmarc.colAction')}</th>
             </tr>
           </thead>
           <tbody>${s.sources.map(src => this.renderSource(src))}</tbody>

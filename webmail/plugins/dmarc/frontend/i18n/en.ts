@@ -22,7 +22,13 @@ export default {
     colDkim: 'DKIM',
     colSpf: 'SPF',
     colDmarc: 'DMARC',
-    colDisposition: 'Disposition',
+    colAction: 'Receiver action',
+    actions: {
+      none: 'Delivered',
+      quarantine: 'Sent to spam',
+      reject: 'Rejected'
+    },
+    actionOther: '"{value}"',
     ofTotal: '{passed} of {total}',
     skipped: {
       one: '{count} attachment could not be read and was skipped.',
