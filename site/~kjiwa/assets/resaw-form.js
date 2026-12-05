@@ -35,7 +35,8 @@ function readKerfs(field) {
 function show(field, error) {
   if (error) field.input.setAttribute("aria-invalid", "true");
   else field.input.removeAttribute("aria-invalid");
-  field.note.textContent = error ?? field.hint;
+  const text = error ?? field.hint;
+  if (field.note.textContent !== text) field.note.textContent = text;
 }
 
 function cell(tag, text, colSpan) {
