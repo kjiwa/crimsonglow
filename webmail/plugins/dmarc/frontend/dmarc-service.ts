@@ -14,7 +14,7 @@ export interface DmarcSummary {
   days: number;
   reports: { org: string; id: string }[];
   sources: DmarcSource[];
-  totals: { messages: number; dkim: number; spf: number; dmarc: number; failed: number };
+  totals: { messages: number; dmarc: number; failed: number };
   skipped: number;
   verdict: {
     state: 'empty' | 'ready' | 'failing';

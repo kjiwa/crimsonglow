@@ -219,14 +219,9 @@ func decodeMessage(raw []byte) ([]Report, int) {
 
 // ReportRow is one report in the response.
 type ReportRow struct {
-	Org      string    `json:"org"`
-	ID       string    `json:"id"`
-	Domain   string    `json:"domain"`
-	Policy   string    `json:"policy"`
-	Begin    time.Time `json:"begin"`
-	End      time.Time `json:"end"`
-	Messages int       `json:"messages"`
-	Passed   int       `json:"passed"`
+	Org      string `json:"org"`
+	ID       string `json:"id"`
+	Messages int    `json:"messages"`
 }
 
 // Source aggregates every record from one sending IP.
@@ -242,8 +237,6 @@ type Source struct {
 
 type Totals struct {
 	Messages int `json:"messages"`
-	DKIM     int `json:"dkim"`
-	SPF      int `json:"spf"`
 	DMARC    int `json:"dmarc"`
 	Failed   int `json:"failed"`
 }
@@ -334,7 +327,7 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 			}
 			seen[key] = true
 		}
-		row := ReportRow{Org: r.Org, ID: r.ID, Domain: r.Domain, Policy: r.Policy, Begin: r.Begin, End: r.End}
+		row := ReportRow{Org: r.Org, ID: r.ID}
 		for _, rec := range r.Records {
 			src := bySource[rec.IP]
 			if src == nil {
@@ -343,9 +336,6 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 			}
 			addRecord(src, r.Org, rec)
 			row.Messages += rec.Count
-			if rec.passed() {
-				row.Passed += rec.Count
-			}
 		}
 		s.Reports = append(s.Reports, row)
 		published[strings.ToLower(strings.TrimSpace(r.Policy))] = true
@@ -354,8 +344,6 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 	for _, src := range bySource {
 		sort.Strings(src.Orgs)
 		s.Totals.Messages += src.Messages
-		s.Totals.DKIM += src.DKIM
-		s.Totals.SPF += src.SPF
 		s.Totals.DMARC += src.DMARC
 		if src.DMARC < src.Messages {
 			s.Verdict.FailedSources++
@@ -365,7 +353,6 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 	s.Totals.Failed = s.Totals.Messages - s.Totals.DMARC
 	s.Verdict.FailedMessages = s.Totals.Failed
 
-	sort.Slice(s.Reports, func(i, j int) bool { return s.Reports[i].End.After(s.Reports[j].End) })
 	sort.Slice(s.Sources, func(i, j int) bool {
 		a, b := s.Sources[i], s.Sources[j]
 		if a.Messages != b.Messages {

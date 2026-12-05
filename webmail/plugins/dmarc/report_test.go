@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"os"
 	"strings"
@@ -191,7 +192,7 @@ func decodeFixtures(t *testing.T, names ...string) []Report {
 func TestSummarizeAggregatesAcrossReports(t *testing.T) {
 	s := summarize(decodeFixtures(t, "google.xml", "multi.xml"), 0, now)
 
-	if s.Totals != (Totals{Messages: 9, DKIM: 6, SPF: 4, DMARC: 6, Failed: 3}) {
+	if s.Totals != (Totals{Messages: 9, DMARC: 6, Failed: 3}) {
 		t.Errorf("totals: %+v", s.Totals)
 	}
 	if len(s.Reports) != 2 || s.Reports[0].Messages+s.Reports[1].Messages != 9 {
@@ -329,4 +330,28 @@ func withPolicies(t *testing.T, policies ...string) []Report {
 		reports = append(reports, r)
 	}
 	return reports
+}
+
+func TestSummaryCarriesOnlyWhatThePageReads(t *testing.T) {
+	data, err := json.Marshal(summarize(decodeFixtures(t, "google.xml"), 0, now))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got struct {
+		Reports []map[string]any `json:"reports"`
+		Totals  map[string]any   `json:"totals"`
+	}
+	if err := json.Unmarshal(data, &got); err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{"domain", "policy", "begin", "end", "passed"} {
+		if _, ok := got.Reports[0][key]; ok {
+			t.Errorf("report row carries %q", key)
+		}
+	}
+	for _, key := range []string{"dkim", "spf"} {
+		if _, ok := got.Totals[key]; ok {
+			t.Errorf("totals carry %q", key)
+		}
+	}
 }
