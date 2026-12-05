@@ -53,10 +53,8 @@ const colors = (t, isDark) => ({
   "text-muted": t["color-text-muted"],
   // Alps draws input borders with this, and they need 3:1 against the canvas.
   "border-color": mix(t["color-text-muted"], isDark ? 56 : 64, t["color-canvas"]),
-  // The dark link colour is too light to carry white button text; blend it toward the
-  // header blue until both the text on it and the button on the page clear ~4.4:1.
-  "accent-color": isDark ? mix(t["color-link"], 70, t["color-header-bg"]) : t["color-link"],
-  "accent-hover": isDark ? t["color-link"] : t["color-link-hover"],
+  "accent-color": t["color-link"],
+  "accent-hover": t["color-link-hover"],
   "accent-light": mix(t["color-link"], 16, t["color-canvas"]),
   "hover-color": mix(t["color-text-primary"], 7, "transparent"),
 });
@@ -83,15 +81,17 @@ const setBundleColors = (text, id, values) => {
   return text.slice(0, start) + block + text.slice(end);
 };
 
-// Buttons fill with accent-hover on hover unless a theme says otherwise. In the dark
-// it is also link text, too light under white, so the fill darkens on its own.
+// Alps puts white text on accent-fill, which defaults to the accent. The dark link colour is
+// too light for that, so the dark fill blends it toward the header blue until white on it
+// clears 4.5:1, and darkens further on hover.
+const darkFill = mix(dark["color-link"], 65, dark["color-header-bg"]);
 const darkFillHover = mix(dark["color-link"], 55, dark["color-header-bg"]);
 
 edit("frontend/src/store/themes.ts", (text) =>
   replaceOnce(
     setBundleColors(setBundleColors(text, "alps-light", colors(light, false)), "alps-dark", colors(dark, true)),
     /id: 'alps-dark',/,
-    `id: 'alps-dark',\n    tokens: { 'accent-fill-hover': '${darkFillHover}' },`,
+    `id: 'alps-dark',\n    tokens: { 'accent-fill': '${darkFill}', 'accent-fill-hover': '${darkFillHover}' },`,
   ),
 );
 

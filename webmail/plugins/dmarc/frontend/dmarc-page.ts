@@ -226,14 +226,25 @@ export class DmarcPage extends LitElement {
   }
 
   private renderVerdict(s: DmarcSummary) {
-    const { state, advice, failedMessages, failedSources } = s.verdict;
+    const { state, failedMessages, failedSources } = s.verdict;
     const text = state === 'ready'
-      ? [this.t('dmarc.verdictReady'), advice && this.t(`dmarc.verdictAdvice.${advice}`)].filter(Boolean).join(' ')
+      ? [this.t('dmarc.verdictReady'), this.advice(s.verdict)].filter(Boolean).join(' ')
       : this.t('dmarc.verdictFailing', {
           messages: this.t('dmarc.messageCount', { count: failedMessages }),
           sources: this.t('dmarc.sourceCount', { count: failedSources })
         });
     return html`<p class="verdict ${state}" role="status">${text}</p>`;
+  }
+
+  private advice({ advice, held, reportedDays, adviceDays }: DmarcSummary['verdict']) {
+    if (held === 'days') {
+      return this.t('dmarc.adviceHeldDays', {
+        needed: this.t('dmarc.dayCount', { count: adviceDays }),
+        reported: this.t('dmarc.dayCount', { count: reportedDays })
+      });
+    }
+    if (held === 'skipped') return this.t('dmarc.adviceHeldSkipped');
+    return advice && this.t(`dmarc.verdictAdvice.${advice}`);
   }
 
   private ofTotal(passed: number, total: number) {

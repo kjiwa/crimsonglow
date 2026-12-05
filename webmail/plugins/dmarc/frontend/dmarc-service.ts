@@ -19,6 +19,9 @@ export interface DmarcSummary {
   verdict: {
     state: 'empty' | 'ready' | 'failing';
     advice: '' | 'quarantine' | 'reject';
+    held: '' | 'days' | 'skipped';
+    reportedDays: number;
+    adviceDays: number;
     failedMessages: number;
     failedSources: number;
   };
