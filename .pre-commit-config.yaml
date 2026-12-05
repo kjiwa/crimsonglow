@@ -1,0 +1,19 @@
+repos:
+  - repo: https://github.com/antonbabenko/pre-commit-terraform
+    rev: v1.109.5
+    hooks:
+      - id: terraform_fmt
+      - id: terraform_validate
+        # Re-init once when a cached provider no longer matches the lock file;
+        # readonly init fails when the lock file and providers.tf disagree.
+        args:
+          - --hook-config=--retry-once-with-cleanup=true
+          - --tf-init-args=-lockfile=readonly
+      - id: terraform_tflint
+        args:
+          - --args=--config=__GIT_WORKING_DIR__/terraform/.tflint.hcl
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
