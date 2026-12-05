@@ -77,6 +77,8 @@ main() {
 
   _main_work="$(mktemp -d "${TMPDIR:-/tmp}/webmail.XXXXXX")"
   trap 'rm -rf "$_main_work"' EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
   _main_alps="$_main_work/alps"
   _main_stage="$_main_work/stage"
   mkdir -p "$_main_alps" "$_main_stage"
