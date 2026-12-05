@@ -7,7 +7,6 @@ import (
 	"encoding/xml"
 	"errors"
 	"io"
-	"math"
 	"mime"
 	"sort"
 	"strings"
@@ -22,7 +21,10 @@ const (
 	windowDays         = 30
 	// Days of reports before the page advises a stronger policy: about two weeks of daily
 	// reports, so a sender that mails less often than daily has had time to show up.
-	adviceDays    = 14
+	adviceDays = 14
+	// Receivers report daily unless the record asks otherwise (RFC 7489 ri); a report claiming
+	// a longer range counts for a week at most.
+	maxReportDays = 7
 	maxFutureSkew = 48 * time.Hour
 	// No one source sends this many messages, and sums of counts this size cannot overflow.
 	maxRecordCount = 1 << 32
@@ -312,10 +314,18 @@ func nextPolicy(published string) string {
 	return ""
 }
 
-// reportedDays counts the whole days from the earliest report's start to the latest's end.
-// Daily reports end a second before midnight, so the count rounds.
-func reportedDays(first, last time.Time) int {
-	return int(math.Round(last.Sub(first).Hours() / 24))
+// cover marks the UTC days r reports on, from cutoff on. A report with no start covers the day
+// it ends, and none covers more than maxReportDays.
+func cover(days map[int64]bool, r Report, cutoff time.Time) {
+	const day = 24 * 60 * 60
+	last := r.End.Unix() / day
+	first := r.Begin.Unix() / day
+	if r.Begin.Unix() <= 0 || first > last {
+		first = last
+	}
+	for d := max(first, last-maxReportDays+1, cutoff.Unix()/day); d <= last; d++ {
+		days[d] = true
+	}
 }
 
 // advise gives next as the advice only once the reports are complete enough to trust.
@@ -342,7 +352,7 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 	// The newest report that names a policy says what the domain publishes now.
 	var published string
 	var publishedAt time.Time
-	var first, last time.Time
+	covered := map[int64]bool{}
 
 	for _, r := range reports {
 		if r.End.Unix() <= 0 || r.End.After(now.Add(maxFutureSkew)) {
@@ -376,19 +386,7 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 		if r.Policy != "" && r.End.After(publishedAt) {
 			published, publishedAt = r.Policy, r.End
 		}
-		begin := r.Begin
-		if begin.Before(cutoff) {
-			begin = cutoff
-		}
-		if begin.After(r.End) {
-			begin = r.End
-		}
-		if first.IsZero() || begin.Before(first) {
-			first = begin
-		}
-		if r.End.After(last) {
-			last = r.End
-		}
+		cover(covered, r, cutoff)
 	}
 
 	for _, src := range bySource {
@@ -416,7 +414,7 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 		s.Verdict.State = "empty"
 	case s.Totals.Failed == 0:
 		s.Verdict.State = "ready"
-		s.Verdict.advise(nextPolicy(published), reportedDays(first, last), s.Skipped)
+		s.Verdict.advise(nextPolicy(published), len(covered), s.Skipped)
 	default:
 		s.Verdict.State = "failing"
 	}
