@@ -1,6 +1,6 @@
-# -- CloudFront cannot front this: OAC on a Lambda origin needs the viewer to send a body
-# -- hash on POST, which a browser cannot. The execute-api endpoint is disabled so the
-# -- custom domain is the only way in.
+# CloudFront cannot front this: OAC on a Lambda origin needs the viewer to send a body
+# hash on POST, which a browser cannot. The execute-api endpoint is disabled so the
+# custom domain is the only way in.
 resource "aws_apigatewayv2_api" "this" {
   name                         = "webmail"
   protocol_type                = "HTTP"
@@ -28,7 +28,7 @@ resource "aws_apigatewayv2_route" "this" {
   target    = "integrations/${aws_apigatewayv2_integration.this.id}"
 }
 
-# -- Alps counts rate limits per Lambda environment, so the stage caps total load.
+# Alps counts rate limits per Lambda environment, so the stage caps total load.
 resource "aws_apigatewayv2_stage" "this" {
   api_id      = aws_apigatewayv2_api.this.id
   name        = "$default"

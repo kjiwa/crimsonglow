@@ -2,7 +2,7 @@ locals {
   site_config = yamldecode(file("${path.module}/../site/_config.yml"))
   home        = local.site_config.home
 
-  # -- CloudFront rejects a literal "~" in ResponsePagePath (InvalidArgument).
+  # CloudFront rejects a literal "~" in ResponsePagePath (InvalidArgument).
   error_page_path = "${replace(local.home, "~", "%7E")}/404.html"
 
   mail_backup_name = "mail-backup"

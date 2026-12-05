@@ -1,4 +1,4 @@
-# -- tfstate: this repo's own Terraform state.
+# tfstate: this repo's own Terraform state.
 
 resource "aws_s3_bucket" "tfstate" {
   bucket = "crimsonglow-tfstate"
@@ -95,7 +95,7 @@ resource "aws_s3_bucket_policy" "tfstate" {
   })
 }
 
-# -- this: the built site, served only through CloudFront.
+# this: the built site, served only through CloudFront.
 
 resource "aws_s3_bucket" "this" {
   bucket = "crimsonglow-site"
@@ -155,7 +155,7 @@ resource "aws_s3_bucket_policy" "this" {
   })
 }
 
-# -- archive: mail backups, kept apart from the site and its CI role.
+# archive: mail backups, kept apart from the site and its CI role.
 
 resource "aws_s3_bucket" "archive" {
   bucket = "crimsonglow-archive"
@@ -263,7 +263,7 @@ resource "aws_s3_bucket_policy" "archive" {
   })
 }
 
-# -- Restore config: stored beside the data so the bucket describes its own restore.
+# Restore config: stored beside the data so the bucket describes its own restore.
 
 resource "aws_s3_object" "mbsyncrc" {
   bucket       = aws_s3_bucket.archive.id
