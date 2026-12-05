@@ -71,7 +71,8 @@ if header :contains "subject" "Report Domain: crimsonglow.ca" {
 The DMARC tab reads that folder: the last 30 days of reports by report date, the newest 200
 messages at most. It totals messages that passed DMARC, lists each sending IP with its DKIM, SPF and
 DMARC results, and ends in a verdict. Attachments it cannot read (malformed, over 5 MiB, or
-decompressing past 10 MiB) are skipped and counted at the foot of the page.
+decompressing past 10 MiB) or cannot trust (no end date, an end date more than two days ahead, or
+an impossible message count) are skipped and counted at the foot of the page.
 
 Move the record to `p=quarantine` once the verdict reads ready in at least two weekly views, and
 Migadu is the only source listed. A source that fails DMARC must be fixed or retired first; at

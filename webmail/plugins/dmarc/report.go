@@ -20,6 +20,8 @@ const (
 	maxXMLBytes        = 10 << 20
 	windowDays         = 30
 	maxFutureSkew      = 48 * time.Hour
+	// No one source sends this many messages, and sums of counts this size cannot overflow.
+	maxRecordCount = 1 << 32
 )
 
 var errTooLarge = errors.New("dmarc: attachment too large")
@@ -169,7 +171,7 @@ func isAttachment(e *message.Entity) bool {
 	return false
 }
 
-// readablePart reports whether NextPart returned a part alongside an error that only
+// readablePart reports whether go-message returned a part alongside an error that only
 // says its charset or encoding is unknown.
 func readablePart(part *message.Entity, err error) bool {
 	return part != nil && (message.IsUnknownCharset(err) || message.IsUnknownEncoding(err))
@@ -203,7 +205,7 @@ func walk(e *message.Entity, reports *[]Report, skipped *int) {
 // carries none that can be read.
 func decodeMessage(raw []byte) ([]Report, int) {
 	e, err := message.Read(bytes.NewReader(raw))
-	if err != nil && !message.IsUnknownCharset(err) {
+	if err != nil && !readablePart(e, err) {
 		return nil, 1
 	}
 	var reports []Report
@@ -282,6 +284,15 @@ func addRecord(s *Source, org string, rec Record) {
 	s.Orgs = append(s.Orgs, org)
 }
 
+func plausibleCounts(records []Record) bool {
+	for _, rec := range records {
+		if rec.Count < 0 || rec.Count > maxRecordCount {
+			return false
+		}
+	}
+	return true
+}
+
 func summarize(reports []Report, skipped int, now time.Time) Summary {
 	s := Summary{Days: windowDays, Reports: []ReportRow{}, Sources: []Source{}, Skipped: skipped}
 	cutoff := now.AddDate(0, 0, -windowDays)
@@ -289,11 +300,15 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 	seen := map[string]bool{}
 
 	for _, r := range reports {
-		if r.End.IsZero() || r.End.Unix() == 0 || r.End.After(now.Add(maxFutureSkew)) {
+		if r.End.Unix() <= 0 || r.End.After(now.Add(maxFutureSkew)) {
 			s.Skipped++
 			continue
 		}
 		if r.End.Before(cutoff) {
+			continue
+		}
+		if !plausibleCounts(r.Records) {
+			s.Skipped++
 			continue
 		}
 		if key := r.Org + "\x00" + r.ID; r.ID != "" {
@@ -304,10 +319,6 @@ func summarize(reports []Report, skipped int, now time.Time) Summary {
 		}
 		row := ReportRow{Org: r.Org, ID: r.ID, Domain: r.Domain, Policy: r.Policy, Begin: r.Begin, End: r.End}
 		for _, rec := range r.Records {
-			if rec.Count < 0 {
-				s.Skipped++
-				continue
-			}
 			src := bySource[rec.IP]
 			if src == nil {
 				src = &Source{IP: rec.IP, Orgs: []string{}, Dispositions: map[string]int{}}
