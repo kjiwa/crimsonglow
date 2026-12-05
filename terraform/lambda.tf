@@ -13,7 +13,7 @@ resource "aws_lambda_function" "this" {
   filename         = data.archive_file.webmail_placeholder.output_path
   source_code_hash = data.archive_file.webmail_placeholder.output_base64sha256
 
-  layers = ["arn:aws:lambda:${data.aws_region.default.region}:753240598075:layer:LambdaAdapterLayerArm64:30"]
+  layers = ["arn:aws:lambda:${data.aws_region.current.region}:753240598075:layer:LambdaAdapterLayerArm64:30"]
 
   environment {
     variables = {

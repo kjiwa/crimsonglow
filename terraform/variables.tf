@@ -51,13 +51,11 @@ variable "default_tags" {
 variable "mailboxes" {
   description = "Migadu mailboxes backed up daily, keyed by address. Each password lives in SSM at /mail/<address with @ as _at_>/password, set by scripts/mail-password.sh."
   type        = map(object({}))
-  default     = {}
 }
 
 variable "alert_emails" {
   description = "Addresses subscribed to alarm notifications; must not be hosted on this domain, because alerts about mail cannot depend on that mail."
   type        = list(string)
-  default     = []
 
   validation {
     condition     = alltrue([for e in var.alert_emails : !endswith(e, "@${var.domain}")])

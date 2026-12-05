@@ -112,6 +112,12 @@ you to commit:
 terraform -chdir=terraform providers lock -platform=darwin_arm64 -platform=linux_amd64
 ```
 
+The `terraform` workflow runs two jobs. `pre-commit` runs `terraform fmt`, `validate` with a
+read-only lock file and `tflint` on `terraform/`, and `actionlint` on the workflows, with the
+Terraform version read from [`.terraform-version`](.terraform-version). `trivy` scans the
+configuration; accepted findings are in [`.trivyignore`](.trivyignore). Run the first locally with
+`pre-commit run --all-files`.
+
 [`scripts/webmail-deploy.sh`](scripts/webmail-deploy.sh) uploads `webmail/dist/alps.zip` to the
 Lambda function with ambient AWS credentials; CI runs it on every deploy.
 

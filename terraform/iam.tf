@@ -112,7 +112,7 @@ resource "aws_iam_role_policy" "mail_backup" {
       {
         Effect   = "Allow"
         Action   = "ssm:GetParameter"
-        Resource = "arn:aws:ssm:${data.aws_region.default.region}:${var.account_id}:parameter/mail/*"
+        Resource = "arn:aws:ssm:${data.aws_region.current.region}:${var.account_id}:parameter/mail/*"
       },
       {
         Effect   = "Allow"
@@ -120,7 +120,7 @@ resource "aws_iam_role_policy" "mail_backup" {
         Resource = data.aws_kms_alias.ssm.target_key_arn
         Condition = {
           StringEquals = {
-            "kms:ViaService" = "ssm.${data.aws_region.default.region}.amazonaws.com"
+            "kms:ViaService" = "ssm.${data.aws_region.current.region}.amazonaws.com"
           }
         }
       },
