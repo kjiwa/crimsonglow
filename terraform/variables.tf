@@ -19,7 +19,7 @@ variable "github_repository" {
 
   validation {
     condition     = can(regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", var.github_repository))
-    error_message = "github_repository must be owner/name with no wildcard, because a wildcard would let other repositories assume the deploy role."
+    error_message = "github_repository must be owner/name, because the deploy role's trust policy matches it exactly and no repository could assume the role under any other form."
   }
 }
 
