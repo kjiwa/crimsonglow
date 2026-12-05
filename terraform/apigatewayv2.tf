@@ -13,6 +13,13 @@ resource "aws_apigatewayv2_integration" "this" {
   integration_uri        = aws_lambda_function.this.invoke_arn
   payload_format_version = "2.0"
   timeout_milliseconds   = 30000
+
+  response_parameters {
+    status_code = 200
+    mappings = {
+      "overwrite:header.strict-transport-security" = "max-age=31536000"
+    }
+  }
 }
 
 resource "aws_apigatewayv2_route" "this" {
