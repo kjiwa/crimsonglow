@@ -35,8 +35,8 @@ export default {
     actionOther: '"{value}"',
     ofTotal: '{passed} of {total}',
     skipped: {
-      one: '{count} attachment could not be read and was skipped.',
-      other: '{count} attachments could not be read and were skipped.'
+      one: '{count} report could not be read or trusted and was skipped.',
+      other: '{count} reports could not be read or trusted and were skipped.'
     },
     emptyTitle: 'No reports yet',
     emptyBody: 'Providers send aggregate reports about once a day. A filter in Settings files them into a folder named DMARC, and they appear here once that folder holds some.',
