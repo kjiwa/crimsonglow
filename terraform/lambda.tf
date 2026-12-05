@@ -1,5 +1,5 @@
-# -- Alps (Migadu's webmail) runs as a plain HTTP server behind the Lambda Web Adapter.
-# -- CI replaces the code on every push to main, so Terraform owns only the placeholder.
+# Alps (Migadu's webmail) runs as a plain HTTP server behind the Lambda Web Adapter.
+# CI replaces the code on every push to main, so Terraform owns only the placeholder.
 
 resource "aws_lambda_function" "this" {
   function_name = "webmail"

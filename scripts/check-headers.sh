@@ -28,7 +28,7 @@ main() {
   assert_header "$_main_html_url" "$_main_html_headers" '^http_status: 200' "HTTP 200" || _main_status=1
   assert_header "$_main_html_url" "$_main_html_headers" '^content-encoding:' "content-encoding header" || _main_status=1
   assert_header "$_main_html_url" "$_main_html_headers" "^cache-control:.*${HTML_CACHE_CONTROL}[^0-9]" "cache-control $HTML_CACHE_CONTROL" || _main_status=1
-  assert_header "$_main_html_url" "$_main_html_headers" '^strict-transport-security:.*max-age=31536000[^0-9]' "strict-transport-security" || _main_status=1
+  assert_header "$_main_html_url" "$_main_html_headers" '^strict-transport-security:.*max-age=31536000; includesubdomains' "strict-transport-security includeSubDomains" || _main_status=1
   assert_header "$_main_html_url" "$_main_html_headers" '^permissions-policy:.*geolocation=()' "permissions-policy" || _main_status=1
   assert_header "$_main_html_url" "$_main_html_headers" '^x-content-type-options:.*nosniff' "x-content-type-options nosniff" || _main_status=1
   assert_header "$_main_html_url" "$_main_html_headers" '^referrer-policy:.*strict-origin-when-cross-origin' "referrer-policy strict-origin-when-cross-origin" || _main_status=1

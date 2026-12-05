@@ -3,7 +3,7 @@ resource "aws_cloudwatch_log_group" "mail_backup" {
   retention_in_days = 30
 }
 
-# -- Missing data breaches, so a job that stopped running alarms the same as one that fails.
+# Missing data breaches, so a job that stopped running alarms the same as one that fails.
 resource "aws_cloudwatch_metric_alarm" "mail_backup" {
   alarm_name          = local.mail_backup_name
   alarm_description   = "No successful mail backup build in a day, two days running."

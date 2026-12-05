@@ -16,6 +16,11 @@ variable "domain" {
 variable "github_repository" {
   description = "GitHub repository (owner/name) whose main branch may assume the deploy role."
   type        = string
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", var.github_repository))
+    error_message = "github_repository must be owner/name, because the deploy role's trust policy matches it exactly and no repository could assume the role under any other form."
+  }
 }
 
 variable "records" {
@@ -37,8 +42,8 @@ variable "records" {
   }
 
   validation {
-    condition     = alltrue([for r in var.records : r.alias == null || contains(["site", "webmail"], r.alias)])
-    error_message = "Each record alias must be \"site\" or \"webmail\", the alias targets defined in locals.tf."
+    condition     = alltrue([for r in var.records : r.alias == null || contains(keys(local.alias_targets), r.alias)])
+    error_message = "Each record alias must be a key of the alias targets in locals.tf, because the record has no target to point at otherwise."
   }
 }
 

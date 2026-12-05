@@ -26,11 +26,10 @@ resource "aws_cloudfront_response_headers_policy" "this" {
   name = "crimsonglow-security-headers"
 
   security_headers_config {
-    # -- No includeSubDomains: subdomains such as mail do not all serve valid HTTPS.
-    # -- No preload either, which requires includeSubDomains.
+    # No preload: leaving the browser preload list takes months.
     strict_transport_security {
       access_control_max_age_sec = 31536000
-      include_subdomains         = false
+      include_subdomains         = true
       preload                    = false
       override                   = true
     }
@@ -49,8 +48,8 @@ resource "aws_cloudfront_response_headers_policy" "this" {
       override     = true
     }
 
-    # -- style-src unsafe-inline is deliberate: every page carries its stylesheet
-    # -- inline. frame-src covers the Slides embed in the 2016 job-search post.
+    # style-src unsafe-inline is deliberate: every page carries its stylesheet
+    # inline. frame-src covers the Slides embed in the 2016 job-search post.
     content_security_policy {
       content_security_policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; frame-src https://docs.google.com; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; require-trusted-types-for 'script'"
       override                = true
@@ -101,7 +100,7 @@ resource "aws_cloudfront_distribution" "this" {
     }
   }
 
-  # -- A missing key returns 403 through OAC without s3:ListBucket.
+  # A missing key returns 403 through OAC without s3:ListBucket.
   custom_error_response {
     error_code         = 403
     response_code      = 404

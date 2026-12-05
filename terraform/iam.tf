@@ -55,14 +55,7 @@ resource "aws_iam_role_policy" "github_deploy" {
   })
 }
 
-check "deploy_role_trust_has_no_wildcard_principal" {
-  assert {
-    condition     = !strcontains(aws_iam_role.github_deploy.assume_role_policy, "\"*\"")
-    error_message = "The deploy role's trust policy must not use a wildcard principal."
-  }
-}
-
-# -- mail backup: CodeBuild writes the archive's migadu/ prefix; Scheduler starts the build.
+# mail backup: CodeBuild writes the archive's migadu/ prefix; Scheduler starts the build.
 
 data "aws_iam_policy_document" "mail_backup_trust" {
   statement {
@@ -86,7 +79,7 @@ resource "aws_iam_role" "mail_backup" {
   assume_role_policy = data.aws_iam_policy_document.mail_backup_trust.json
 }
 
-# -- No s3:DeleteObjectVersion: `sync --delete` leaves delete markers, so history survives a bad run.
+# No s3:DeleteObjectVersion: `sync --delete` leaves delete markers, so history survives a bad run.
 resource "aws_iam_role_policy" "mail_backup" {
   name = "backup-mail"
   role = aws_iam_role.mail_backup.id
@@ -171,7 +164,7 @@ resource "aws_iam_role_policy" "mail_backup_scheduler" {
   })
 }
 
-# -- webmail: the Lambda function writes only to its own log group.
+# webmail: the Lambda function writes only to its own log group.
 
 data "aws_iam_policy_document" "webmail_trust" {
   statement {

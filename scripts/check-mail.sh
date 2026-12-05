@@ -1,6 +1,6 @@
 #!/bin/sh
 # Asserts the mail DNS records that point the domain at Migadu, and that
-# mail.<domain> serves the webmail login page with a certificate that validates.
+# mail.<domain> serves the webmail login page with HSTS and a certificate that validates.
 
 set -eu
 
@@ -36,13 +36,17 @@ main() {
       "^$_main_key\\.$MAIL_DOMAIN\\._domainkey\\.migadu\\.com\\.\$" || _main_status=1
   done
 
-  _main_page=$(curl_site "https://mail.$MAIL_DOMAIN/" -w '\nhttp_status: %{http_code}\n')
+  _main_page=$(curl_site -D - "https://mail.$MAIL_DOMAIN/" -w '\nhttp_status: %{http_code}\n')
   if ! printf '%s\n' "$_main_page" | grep -q '^http_status: 200$'; then
     echo "check-mail: https://mail.$MAIL_DOMAIN/ expected 200" >&2
     _main_status=1
   fi
   if ! printf '%s\n' "$_main_page" | grep -qF '<title>Mail · Kamil Jiwa</title>'; then
     echo "check-mail: https://mail.$MAIL_DOMAIN/ is not the webmail login page" >&2
+    _main_status=1
+  fi
+  if ! printf '%s\n' "$_main_page" | grep -qi '^strict-transport-security:.*max-age=31536000[^0-9]'; then
+    echo "check-mail: https://mail.$MAIL_DOMAIN/ missing strict-transport-security" >&2
     _main_status=1
   fi
 
