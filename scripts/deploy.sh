@@ -33,6 +33,8 @@ main() {
   : "${SITE_BUCKET:?SITE_BUCKET is required}"
   : "${DISTRIBUTION_ID:?DISTRIBUTION_ID is required}"
 
+  [ -f "$SITE_DIR/~kjiwa/index.html" ] || die "$SITE_DIR has no built site; run make build"
+
   # Assets first, so new pages never reference an asset that is not there yet.
   _sync_assets ${_main_dry_run:+"$_main_dry_run"}
   _sync_pages ${_main_dry_run:+"$_main_dry_run"}

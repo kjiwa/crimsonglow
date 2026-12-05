@@ -27,7 +27,7 @@ main() {
 
   assert_header "$_main_html_url" "$_main_html_headers" '^http_status: 200' "HTTP 200" || _main_status=1
   assert_header "$_main_html_url" "$_main_html_headers" '^content-encoding:' "content-encoding header" || _main_status=1
-  assert_header "$_main_html_url" "$_main_html_headers" "^cache-control:.*$HTML_CACHE_CONTROL" "cache-control $HTML_CACHE_CONTROL" || _main_status=1
+  assert_header "$_main_html_url" "$_main_html_headers" "^cache-control:.*${HTML_CACHE_CONTROL}[^0-9]" "cache-control $HTML_CACHE_CONTROL" || _main_status=1
   assert_header "$_main_html_url" "$_main_html_headers" '^strict-transport-security:.*max-age=31536000[^0-9]' "strict-transport-security" || _main_status=1
   assert_header "$_main_html_url" "$_main_html_headers" '^permissions-policy:.*geolocation=()' "permissions-policy" || _main_status=1
   assert_header "$_main_html_url" "$_main_html_headers" '^x-content-type-options:.*nosniff' "x-content-type-options nosniff" || _main_status=1
@@ -40,19 +40,19 @@ main() {
   _main_feed_url="$SITE_ORIGIN/~kjiwa/feed.xml"
   _main_feed_headers=$(fetch_headers "$_main_feed_url")
   assert_header "$_main_feed_url" "$_main_feed_headers" '^http_status: 200' "HTTP 200" || _main_status=1
-  assert_header "$_main_feed_url" "$_main_feed_headers" "^cache-control:.*$HTML_CACHE_CONTROL" "cache-control $HTML_CACHE_CONTROL" || _main_status=1
+  assert_header "$_main_feed_url" "$_main_feed_headers" "^cache-control:.*${HTML_CACHE_CONTROL}[^0-9]" "cache-control $HTML_CACHE_CONTROL" || _main_status=1
 
   _main_asset_url="$SITE_ORIGIN/~kjiwa/assets/og-card.png"
   _main_asset_headers=$(fetch_headers "$_main_asset_url")
   assert_header "$_main_asset_url" "$_main_asset_headers" '^http_status: 200' "HTTP 200" || _main_status=1
-  assert_header "$_main_asset_url" "$_main_asset_headers" "^cache-control:.*$ASSET_CACHE_CONTROL" "cache-control $ASSET_CACHE_CONTROL" || _main_status=1
+  assert_header "$_main_asset_url" "$_main_asset_headers" "^cache-control:.*${ASSET_CACHE_CONTROL}[^0-9]" "cache-control $ASSET_CACHE_CONTROL" || _main_status=1
 
   # CloudFront does not compress objects under 1,000 bytes.
   _main_js_url="$SITE_ORIGIN/~kjiwa/assets/site.js"
   _main_js_headers=$(fetch_headers "$_main_js_url")
   assert_header "$_main_js_url" "$_main_js_headers" '^http_status: 200' "HTTP 200" || _main_status=1
   assert_header "$_main_js_url" "$_main_js_headers" '^content-encoding:' "content-encoding header" || _main_status=1
-  assert_header "$_main_js_url" "$_main_js_headers" "^cache-control:.*$ASSET_CACHE_CONTROL" "cache-control $ASSET_CACHE_CONTROL" || _main_status=1
+  assert_header "$_main_js_url" "$_main_js_headers" "^cache-control:.*${ASSET_CACHE_CONTROL}[^0-9]" "cache-control $ASSET_CACHE_CONTROL" || _main_status=1
 
   return "$_main_status"
 }

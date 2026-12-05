@@ -54,6 +54,10 @@ main() {
   _main_address="$1"
 
   if [ "$_main_push" -eq 1 ]; then
+    command -v mbsync >/dev/null 2>&1 || die "mbsync is required for --push but not installed"
+  fi
+
+  if [ "$_main_push" -eq 1 ]; then
     use_profile AdministratorAccess
   else
     use_profile ReadOnlyAccess
