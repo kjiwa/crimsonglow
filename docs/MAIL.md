@@ -7,32 +7,28 @@ webmail at `mail.crimsonglow.ca`, and a daily backup. How they fit into AWS:
 ## Webmail
 
 `mail.crimsonglow.ca` serves [Alps](https://github.com/migadu/alps), Migadu's own webmail. Its
-config is [`alps.toml.tftpl`](../terraform/webmail/alps.toml.tftpl), rendered by Terraform;
-[`webmail/run.sh`](../webmail/run.sh) writes it at start and starts Alps, and the Lambda Web
-Adapter proxies requests to it. Sign-in goes to Migadu's IMAP and SMTP servers, calendars and
+config is [`alps.toml.tftpl`](../terraform/webmail/alps.toml.tftpl), rendered by Terraform; the
+bundle's entrypoint writes it at start and starts Alps, and the Lambda Web Adapter proxies requests
+to it. Sign-in goes to Migadu's IMAP and SMTP servers, calendars and
 contacts to Migadu's CalDAV and CardDAV server, and filters to its ManageSieve server. Alps stores
 a user's settings in IMAP metadata, so the function holds no state beyond the login key.
 
-Alps ships a fixed set of themes. [`scripts/webmail-build.sh`](../scripts/webmail-build.sh) checks
-out the commit in [`webmail/alps.ref`](../webmail/alps.ref), and
-[`webmail/theme.mjs`](../webmail/theme.mjs) rewrites the default theme's colours, and Alps' fonts,
-title and logo, from the site's design tokens
-([`site/_sass/tokens.scss`](../site/_sass/tokens.scss)) and font faces
-([`site/_sass/fonts.scss`](../site/_sass/fonts.scss)), published together as `site-tokens.css`.
-[`webmail/paths.mjs`](../webmail/paths.mjs) adds a layer of URL encoding to mailbox and DAV path
-segments, because API Gateway decodes the path once more than Alps expects and names containing
-`/`, such as `[Gmail]/All Mail`, would otherwise 404.
-[`webmail/vite.config.mjs`](../webmail/vite.config.mjs) merges the chunks the browser fetches
-together, and the build fails if the page itself asks for more than a few assets, or if the
-frontend names an absolute path to a file its build lacks.
+[`scripts/webmail-build.sh`](../scripts/webmail-build.sh) builds the bundle with the build of
+[terraform-aws-alps](https://github.com/kjiwa/terraform-aws-alps#building-without-the-module), the
+commit in [`webmail/spine.ref`](../webmail/spine.ref), from Alps at the commit in
+[`webmail/alps.ref`](../webmail/alps.ref). That repository holds the patches, the Lambda
+entrypoint, the chunk grouping, the DMARC plugin (see [DMARC](#dmarc)) and the build's checks.
+Only the build is shared: its single sign-on patch is skipped, so Alps keeps its own login, and this
+repository deploys the bundle to its own function.
 
-[`webmail/plugins.mjs`](../webmail/plugins.mjs) copies [`webmail/plugins/`](../webmail/plugins), the
-DMARC plugin (see [DMARC](#dmarc)), into the tree and registers it; the build runs its Go tests
-before compiling.
+Alps ships a fixed set of themes. [`scripts/webmail-theme.mjs`](../scripts/webmail-theme.mjs) maps
+the site's design tokens ([`site/_sass/tokens.scss`](../site/_sass/tokens.scss)) and font faces
+([`site/_sass/fonts.scss`](../site/_sass/fonts.scss)), published together as `site-tokens.css`, onto
+the default theme. The title and logo come from the site's title and favicon.
 
-A token or font change reaches the webmail on the next deploy. To update Alps, change `alps.ref`
-and run `make webmail`; the patches fail loudly if upstream moved something they edit. Before moving
-the pin back, read upstream's
+A token or font change reaches the webmail on the next deploy. To update Alps, change `alps.ref`; to
+take a newer shared build, change `spine.ref`. Then run `make webmail`: the patches fail loudly if
+upstream moved something they edit. Before moving the Alps pin back, read upstream's
 [WebAuthn rollback steps](https://github.com/migadu/alps/blob/main/docs/WEBAUTHN_COORDINATION.md#deployment-and-rollback):
 an older Alps reads only the old 2FA record, which can restore removed keys or hold none at all.
 

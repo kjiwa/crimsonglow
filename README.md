@@ -9,7 +9,7 @@ mailbox backup, and the Terraform that runs them on AWS.
 |---|---|
 | [`site/`](site/) | Jekyll source; `_site/` is the built output |
 | [`terraform/`](terraform/) | AWS infrastructure: S3, CloudFront, Route 53, IAM, webmail, mail backup |
-| [`webmail/`](webmail/) | Alps webmail: pinned upstream ref, theme and path patches, build config, DMARC plugin, Lambda launcher |
+| [`webmail/`](webmail/) | Alps webmail: the pinned Alps commit and the pinned [terraform-aws-alps](https://github.com/kjiwa/terraform-aws-alps) commit whose build produces the bundle |
 | [`scripts/`](scripts/) | POSIX `sh` checks and tooling, plus Python and Node helpers |
 | [`docs/`](docs/) | [`ARCHITECTURE.md`](docs/ARCHITECTURE.md): what is deployed. [`MAIL.md`](docs/MAIL.md): webmail, backup, restore |
 | [`.github/`](.github/) | CI, deploy, weekly link check, Terraform checks, Dependabot |
@@ -41,8 +41,8 @@ In a shell, quote it or prefix it (`cd "./~kjiwa"`): a bare `~kjiwa` expands to 
   [`terraform.tfvars`](terraform/terraform.tfvars).
 - Node, matching [`ci.yml`](.github/workflows/ci.yml), to build the site, run the tests and build
   the webmail bundle; run `npm ci` before building the site.
-- Go, matching [`ci.yml`](.github/workflows/ci.yml), plus `git` and `zip`, to build the webmail
-  bundle.
+- Go, matching [`ci.yml`](.github/workflows/ci.yml), plus `git`, `jq` and `zip`, to build the
+  webmail bundle.
 - `curl` and `dig` for the live checks.
 - `python3` for `make serve` and the social share card.
 - ImageMagick 6 or 7 and an Arial-metric font to regenerate the social share card only; see
@@ -61,7 +61,7 @@ In a shell, quote it or prefix it (`cd "./~kjiwa"`): a bare `~kjiwa` expands to 
 |---|---|
 | `make build` | Build the site with Jekyll, then bundle and minify its JavaScript in `_site/` with [esbuild](https://esbuild.github.io/) |
 | `make check` | Build, then validate redirect targets and internal links and images |
-| `make lint` | Run `shellcheck` over `scripts/*.sh` and `webmail/*.sh` |
+| `make lint` | Run `shellcheck` over `scripts/*.sh` |
 | `make test` | Run the Node tests in `scripts/*.test.mjs` |
 | `make webmail` | Build `webmail/dist/alps.zip`; run `make build` first, it reads the built design tokens |
 | `make check-live` | Query the live host: headers, routes, mail DNS. Not part of CI. `CHECK_CONNECT_TO=<host>` sends its HTTP requests to another origin, such as a CloudFront domain, before DNS points at it |
@@ -143,4 +143,4 @@ Copyright (c) 2026 Kamil Jiwa; see [LICENSE](LICENSE). Written content (posts an
 `site/_posts/`, `site/_tools/` and `site/~kjiwa/`) is CC BY 4.0, Copyright (c) 2004-2026 Kamil Jiwa; see
 [LICENSE-CONTENT](LICENSE-CONTENT). Third-party assets keep their own licenses: IBM Plex fonts
 (OFL, [text](site/~kjiwa/assets/fonts/LICENSE-IBM-Plex.txt)) and the Material Symbols mail glyph
-(Apache-2.0), and the Phosphor shield icon in `webmail/plugins/dmarc/icons.svg` (MIT).
+(Apache-2.0).
