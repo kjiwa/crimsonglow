@@ -2,12 +2,13 @@
 title: Resaw Calculator
 description: >-
   The smallest stack of boards that resaws into pieces of a given thickness with the
-  least excess, for each blade kerf.
+  least excess, or what a stack of your own size yields, for each blade kerf.
 date: 2026-12-01
 ---
 <p>Glue <var>n</var> boards face to face into a stack and resaw it into <var>m</var> pieces.
 For each blade this finds the smallest stack that resaws with nothing left over or, when none
-does, the smallest that leaves the least for one more cut. Enter fractions such as 1-1/2 or
+does, the smallest that leaves the least for one more cut. Give a number of boards to see what
+a stack of your own size yields instead. Enter fractions such as 1-1/2 or
 decimals such as 1.5, all in one unit; inches and millimetres both work. To plane the pieces
 afterwards, add that allowance to the piece thickness.</p>
 
@@ -27,6 +28,11 @@ afterwards, add that allowance to the piece thickness.</p>
     <input id="kerfs" name="kerfs" type="text" value="1/16, 3/32, 1/8" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="kerfs-note">
     <p class="field-note" aria-live="polite" id="kerfs-note">One or more, separated by commas.</p>
   </div>
+  <div class="field">
+    <label for="boards">Boards</label>
+    <input id="boards" name="boards" type="text" inputmode="numeric" value="" maxlength="6" autocomplete="off" aria-describedby="boards-note">
+    <p class="field-note" aria-live="polite" id="boards-note">Leave blank for the smallest stack.</p>
+  </div>
 </form>
 
 <table class="table">
@@ -39,6 +45,7 @@ afterwards, add that allowance to the piece thickness.</p>
       <th scope="col">Pieces</th>
       <th scope="col">Cuts</th>
       <th scope="col">Sawdust</th>
+      <th scope="col">Offcut</th>
     </tr>
   </thead>
   <tbody id="results"></tbody>
@@ -152,5 +159,11 @@ def smallest_stack(stock, piece, kerf):
     boards = ((piece + kerf) * pieces - kerf + excess) // stock
     return boards, pieces, excess
 {% endhighlight %}
+
+<p>A stack of your own size needs no congruence. A stack of height <var>H</var> holds
+<code>m = floor((H + kerf) / (piece + kerf))</code> pieces, and none when <var>H</var> is less than
+a piece. After them <code>L = H - m × piece - (m - 1) × kerf</code> is left. If <var>L</var> is not
+zero, one more cut frees it: up to a kerf of it becomes sawdust, and the rest is an offcut thinner
+than a piece. The smallest stack never leaves more than a kerf, so it has no offcut.</p>
 
 <script type="module" src="{{ site.home }}/assets/resaw-form.js?v={{ site.time | date: '%s' }}"></script>
