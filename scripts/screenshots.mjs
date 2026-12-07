@@ -1,7 +1,7 @@
-// Screenshots every key page at five viewports in light and dark,
+// Screenshots every key page at six viewports in light and dark,
 // enforcing the production CSP so script/style regressions surface as console errors,
 // and asserts overflow, touch target size, empty landmarks, the contents tab stop,
-// focusable scroll regions, the theme-color meta and Enter in the resaw form.
+// focusable scroll regions, unbroken table values, the theme-color meta and Enter in the resaw form.
 //
 // usage: PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs \
 //        node scripts/screenshots.mjs <built-site-dir> <out-dir>
@@ -24,6 +24,7 @@ const PAGES = {
   notfound: "/~kjiwa/404.html",
 };
 const VIEWPORTS = {
+  small: { width: 320, height: 568, touch: true },
   phone: { width: 393, height: 852, touch: true },
   tablet: { width: 768, height: 1024, touch: true },
   laptop: { width: 1280, height: 640 },
@@ -147,6 +148,17 @@ function scrollRegionProblems() {
     .map((el) => `scrolling ${el.tagName.toLowerCase()}.${el.className} is not keyboard focusable`);
 }
 
+// A number split across lines reads as two, so each body cell keeps its value on one line.
+function brokenValueProblems() {
+  return [...document.querySelectorAll("tbody :is(th, td):not([colspan])")]
+    .filter((cell) => {
+      const range = document.createRange();
+      range.selectNodeContents(cell);
+      return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1;
+    })
+    .map((cell) => `table value "${cell.textContent.trim()}" is split across lines`);
+}
+
 function themeColorProblems() {
   const meta = [...document.querySelectorAll("meta[name=theme-color]")].find((m) => matchMedia(m.media).matches);
   const [r, g, b] = getComputedStyle(document.querySelector("body > header")).backgroundColor.match(/\d+/g);
@@ -161,8 +173,7 @@ async function resawEnterProblems(page) {
     window.submits = 0;
     addEventListener("submit", () => (window.submits += 1), true);
   });
-  await page.focus("#stock");
-  await page.keyboard.press("Enter");
+  for (const input of await page.locator("#resaw input").all()) await input.press("Enter");
   await page.waitForTimeout(250);
   const submits = await page.evaluate(() => window.submits);
   return submits ? [`Enter in a resaw field submitted the form ${submits} time(s)`] : [];
@@ -241,6 +252,7 @@ for (const [name, path] of Object.entries(PAGES)) {
       messages.push(...(await page.evaluate(emptyLandmarkProblems)));
       messages.push(...(await page.evaluate(contentsTabStopProblems)));
       messages.push(...(await page.evaluate(scrollRegionProblems)));
+      if (name === "resaw") messages.push(...(await page.evaluate(brokenValueProblems)));
       messages.push(...(await page.evaluate(themeColorProblems)));
       await page.screenshot({ path: join(outDir, `${name}-${vpName}-${scheme}.png`), fullPage: true });
       // These two change the page, so they follow the screenshot.
