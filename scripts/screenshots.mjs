@@ -1,7 +1,7 @@
 // Screenshots every key page at six viewports in light and dark,
 // enforcing the production CSP so script/style regressions surface as console errors,
 // and asserts overflow, touch target size, empty landmarks, the contents tab stop,
-// focusable scroll regions, unbroken table values, the theme-color meta and Enter in the resaw form.
+// focusable scroll regions, unbroken table values, even rows of fields, the theme-color meta and Enter in the resaw form.
 //
 // usage: PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs \
 //        node scripts/screenshots.mjs <built-site-dir> <out-dir>
@@ -159,6 +159,16 @@ function brokenValueProblems() {
     .map((cell) => `table value "${cell.textContent.trim()}" is split across lines`);
 }
 
+function unevenFieldProblems() {
+  const rows = new Map();
+  for (const field of document.querySelectorAll(".fields > .field")) {
+    const top = Math.round(field.getBoundingClientRect().top);
+    rows.set(top, (rows.get(top) ?? 0) + 1);
+  }
+  const counts = [...rows.values()];
+  return new Set(counts).size > 1 ? [`fields wrap unevenly into rows of ${counts.join(", ")}`] : [];
+}
+
 function themeColorProblems() {
   const meta = [...document.querySelectorAll("meta[name=theme-color]")].find((m) => matchMedia(m.media).matches);
   const [r, g, b] = getComputedStyle(document.querySelector("body > header")).backgroundColor.match(/\d+/g);
@@ -252,7 +262,10 @@ for (const [name, path] of Object.entries(PAGES)) {
       messages.push(...(await page.evaluate(emptyLandmarkProblems)));
       messages.push(...(await page.evaluate(contentsTabStopProblems)));
       messages.push(...(await page.evaluate(scrollRegionProblems)));
-      if (name === "resaw") messages.push(...(await page.evaluate(brokenValueProblems)));
+      if (name === "resaw") {
+        messages.push(...(await page.evaluate(brokenValueProblems)));
+        messages.push(...(await page.evaluate(unevenFieldProblems)));
+      }
       messages.push(...(await page.evaluate(themeColorProblems)));
       await page.screenshot({ path: join(outDir, `${name}-${vpName}-${scheme}.png`), fullPage: true });
       // These two change the page, so they follow the screenshot.

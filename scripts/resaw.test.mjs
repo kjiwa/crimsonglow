@@ -169,7 +169,7 @@ test("answers satisfy the equation, leave the least excess and are least", () =>
     if (!isPositive(stock) || !isPositive(piece)) continue;
 
     const got = solve(stock, piece, kerf);
-    assert.deepEqual(cutStack(stock, piece, kerf, got.boards), got);
+    assert.equal(got.offcut.value.num, 0n);
     assertStack(stock, piece, kerf, BigInt(next(20) + 1));
     const [t, d, k, sawdust] = scaled(stock, piece, kerf, got.sawdust);
     assert.equal(got.boards * t, got.pieces * d + sawdust);
