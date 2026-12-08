@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  cutStack,
   formatLength,
   isPositive,
   multiply,
@@ -50,11 +51,16 @@ test("parses a comma-separated list and names the first bad entry", () => {
   assert.deepEqual(parseLengths(" , "), { lengths: [] });
 });
 
-// Sawdust compares as formatted text, in the kerf's style.
-const answer = (stock, piece, kerf) => {
-  const got = solve(length(stock), length(piece), length(kerf));
-  return { ...got, sawdust: formatLength(got.sawdust) };
-};
+// Sawdust and offcut compare as formatted text.
+const formatted = (got) => ({
+  ...got,
+  sawdust: formatLength(got.sawdust),
+  offcut: formatLength(got.offcut),
+});
+const answer = (stock, piece, kerf) =>
+  formatted(solve(length(stock), length(piece), length(kerf)));
+const stack = (stock, piece, kerf, boards) =>
+  formatted(cutStack(length(stock), length(piece), length(kerf), boards));
 
 test("two-by-four resawn to three-quarter stock", () => {
   const expected = {
@@ -64,20 +70,32 @@ test("two-by-four resawn to three-quarter stock", () => {
     0: [1n, 2n, 1n, "0"],
   };
   for (const [kerf, [boards, pieces, cuts, sawdust]] of Object.entries(expected)) {
-    assert.deepEqual(answer("1-1/2", "3/4", kerf), { boards, pieces, cuts, sawdust }, kerf);
+    const expectedAnswer = { boards, pieces, cuts, sawdust, offcut: "0" };
+    assert.deepEqual(answer("1-1/2", "3/4", kerf), expectedAnswer, kerf);
   }
 });
 
 test("takes one more cut when the kerf cannot be absorbed", () => {
-  const expected = { boards: 1n, pieces: 2n, cuts: 2n, sawdust: "1/4" };
+  const expected = { boards: 1n, pieces: 2n, cuts: 2n, sawdust: "1/4", offcut: "0" };
   assert.deepEqual(answer("3/4", "1/4", "1/8"), expected);
 });
 
 test("the same answer in decimals and in millimetres", () => {
-  const inches = { boards: 5n, pieces: 9n, cuts: 8n, sawdust: "0.75" };
+  const inches = { boards: 5n, pieces: 9n, cuts: 8n, sawdust: "0.75", offcut: "0" };
   assert.deepEqual(answer("1.5", "0.75", "0.09375"), inches);
-  const millimetres = { boards: 11n, pieces: 20n, cuts: 19n, sawdust: "38" };
+  const millimetres = { boards: 11n, pieces: 20n, cuts: 19n, sawdust: "38", offcut: "0" };
   assert.deepEqual(answer("38", "19", "2"), millimetres);
+});
+
+test("a stack of a chosen size reports what is left over", () => {
+  const cases = [
+    ["1-1/2", 1n, { pieces: 1n, cuts: 1n, sawdust: "3/32", offcut: "21/32" }],
+    ["1-1/2", 2n, { pieces: 3n, cuts: 3n, sawdust: "9/32", offcut: "15/32" }],
+    ["1/2", 1n, { pieces: 0n, cuts: 0n, sawdust: "0", offcut: "1/2" }],
+  ];
+  for (const [stock, boards, expected] of cases) {
+    assert.deepEqual(stack(stock, "3/4", "3/32", boards), { boards, ...expected }, `${boards}`);
+  }
 });
 
 test("formats in the style of the input", () => {
@@ -123,6 +141,18 @@ function bruteForce(t, d, k, bound) {
   return best;
 }
 
+// A chosen stack is fully accounted for, and holds as many pieces as fit.
+function assertStack(stock, piece, kerf, boards) {
+  const got = cutStack(stock, piece, kerf, boards);
+  const [t, d, k, sawdust, offcut] = scaled(stock, piece, kerf, got.sawdust, got.offcut);
+  const height = boards * t;
+  assert.equal(got.pieces * d + sawdust + offcut, height);
+  assert.ok(offcut < d, `offcut ${offcut}, piece ${d}`);
+  const needed = (pieces) => pieces * d + (pieces - 1n) * k;
+  if (got.pieces > 0n) assert.ok(needed(got.pieces) <= height, `${got.pieces} do not fit`);
+  assert.ok(needed(got.pieces + 1n) > height, `more than ${got.pieces} fit`);
+}
+
 // Excesses recur every (piece + kerf) / g boards, which the bound covers for these denominators.
 test("answers satisfy the equation, leave the least excess and are least", () => {
   const next = random(20261201);
@@ -139,6 +169,8 @@ test("answers satisfy the equation, leave the least excess and are least", () =>
     if (!isPositive(stock) || !isPositive(piece)) continue;
 
     const got = solve(stock, piece, kerf);
+    assert.equal(got.offcut.value.num, 0n);
+    assertStack(stock, piece, kerf, BigInt(next(20) + 1));
     const [t, d, k, sawdust] = scaled(stock, piece, kerf, got.sawdust);
     assert.equal(got.boards * t, got.pieces * d + sawdust);
     const excess = sawdust - (got.pieces - 1n) * k;

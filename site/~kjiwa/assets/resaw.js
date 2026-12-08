@@ -1,5 +1,6 @@
-// Resaw: the smallest boards n and pieces m, with the least excess, in
-//   n * stock = m * piece + sawdust
+// Resaw: what a stack of n boards yields in m pieces,
+//   n * stock = m * piece + sawdust + offcut
+// and the smallest n with the least excess, which leaves no offcut. Both are
 // in rational arithmetic, so 3/32 is never rounded to 0.09375 and back.
 
 const FRACTION = /^(\d+)\/(\d+)$/;
@@ -101,15 +102,37 @@ function boardsFor(stock, piece, kerf, pieces, excess) {
   return ((piece + kerf) * pieces - kerf + excess) / stock;
 }
 
-export function solve(stockLength, pieceLength, kerfLength) {
-  const [stock, piece, kerf, scale] = wholeNumbers(stockLength, pieceLength, kerfLength);
-  const { pieces, excess } = fewestPieces(stock, piece, kerf);
+// What is left after the last whole piece takes one more cut, and any of it past the kerf is offcut.
+function sawStack(height, piece, kerf) {
+  const pieces = (height + kerf) / (piece + kerf);
+  if (pieces === 0n) return { pieces, cuts: 0n, sawdust: 0n, offcut: height };
+  const left = height - pieces * piece - (pieces - 1n) * kerf;
+  const lastKerf = left < kerf ? left : kerf;
   return {
-    boards: boardsFor(stock, piece, kerf, pieces, excess),
     pieces,
-    cuts: excess === 0n ? pieces - 1n : pieces,
-    sawdust: { value: rational((pieces - 1n) * kerf + excess, scale), style: kerfLength.style },
+    cuts: left === 0n ? pieces - 1n : pieces,
+    sawdust: (pieces - 1n) * kerf + lastKerf,
+    offcut: left - lastKerf,
   };
+}
+
+export function cutStack(stockLength, pieceLength, kerfLength, boards) {
+  const [stock, piece, kerf, scale] = wholeNumbers(stockLength, pieceLength, kerfLength);
+  const { pieces, cuts, sawdust, offcut } = sawStack(boards * stock, piece, kerf);
+  return {
+    boards,
+    pieces,
+    cuts,
+    sawdust: { value: rational(sawdust, scale), style: kerfLength.style },
+    offcut: { value: rational(offcut, scale), style: stockLength.style },
+  };
+}
+
+export function solve(stockLength, pieceLength, kerfLength) {
+  const [stock, piece, kerf] = wholeNumbers(stockLength, pieceLength, kerfLength);
+  const { pieces, excess } = fewestPieces(stock, piece, kerf);
+  const boards = boardsFor(stock, piece, kerf, pieces, excess);
+  return cutStack(stockLength, pieceLength, kerfLength, boards);
 }
 
 // A decimal expansion ends only when the denominator's prime factors are 2 and 5.
@@ -120,7 +143,7 @@ function terminates(den) {
   return den === 1n;
 }
 
-// Sawdust takes the kerf's style but not always a denominator a decimal can write.
+// Sawdust and offcut take an input's style but not always a denominator a decimal can write.
 export function formatLength({ value, style }) {
   if (style === "decimal" && terminates(value.den)) return formatDecimal(value);
   const whole = value.num / value.den;

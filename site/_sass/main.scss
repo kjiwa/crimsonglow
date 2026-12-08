@@ -580,7 +580,7 @@ h4:hover .heading-anchor,
 .fields {
   display: grid;
   gap: var(--space-2);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(16rem, 40%)), 1fr));
   margin: var(--space-3) 0;
 }
 
@@ -619,9 +619,15 @@ h4:hover .heading-anchor,
   color: var(--color-accent);
 }
 
+// A value never breaks across lines; a table too wide for the column scrolls.
+.table-scroll {
+  margin: 0 0 var(--space-2);
+  overflow-x: auto;
+}
+
 .table {
   font-variant-numeric: tabular-nums;
-  margin: 0 0 var(--space-2);
+  margin: 0;
   width: 100%;
 }
 
@@ -645,7 +651,7 @@ h4:hover .heading-anchor,
 
 .table tbody th,
 .table tbody td {
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .table thead th:first-child,
@@ -664,9 +670,9 @@ h4:hover .heading-anchor,
 .table td[colspan] {
   color: var(--color-text-muted);
   text-align: left;
+  white-space: normal;
 }
 
-// Six columns of values fit a 320px screen without breaking mid-number.
 @media (max-width: tokens.$breakpoint-narrow) {
   .table tbody {
     font-size: var(--font-size-sm);
