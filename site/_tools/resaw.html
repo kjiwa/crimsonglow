@@ -47,6 +47,7 @@ afterwards, add that allowance to the piece thickness.</p>
       <th scope="col">Cuts</th>
       <th scope="col">Sawdust</th>
       <th scope="col">Offcut</th>
+      <th scope="col">Waste</th>
     </tr>
   </thead>
   <tbody id="results"></tbody>
@@ -133,7 +134,8 @@ or 9 once 16 is added to make it positive. Check: <code>9 × 9 = 81 = 5 × 16 + 
 <code>m = 9</code> and <code>n = (27 × 9 - 3) / 48 = 5</code>: five boards glued into a
 7-1/2" stack give nine pieces. Every other answer adds 16 to <var>m</var> and 9 to <var>n</var>,
 so this one is the smallest. Note that the eight kerfs turn exactly one piece's worth of wood
-into sawdust.</p>
+into sawdust, a tenth of the stack. The 1/8" blade's six kerfs make the same 3/4" of sawdust from a
+6" stack, an eighth of it.</p>
 
 <p>When <var>g</var> does not divide the kerf, no stack comes out even. Cutting 1/4 pieces from 3/4
 stock with a 1/8 kerf is one such case: in eighths, <code>gcd(2 + 1, 6) = 3</code> does not
@@ -166,6 +168,7 @@ def smallest_stack(stock, piece, kerf):
 <code>m = floor((H + kerf) / (piece + kerf))</code> pieces, and none when <var>H</var> is less than
 a piece. After them <code>L = H - m × piece - (m - 1) × kerf</code> is left. If <var>L</var> is not
 zero, one more cut frees it: up to a kerf of it becomes sawdust, and the rest is an offcut thinner
-than a piece. The smallest stack never leaves more than a kerf, so it has no offcut.</p>
+than a piece. The smallest stack never leaves more than a kerf, so it has no offcut. Waste is the
+sawdust and the offcut as a share of the stack.</p>
 
 <script type="module" src="{{ site.home }}/assets/resaw-form.js?v={{ site.time | date: '%s' }}"></script>

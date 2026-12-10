@@ -1,6 +1,7 @@
 import {
   cutStack,
   formatLength,
+  formatPercent,
   isPositive,
   multiply,
   parseLength,
@@ -11,7 +12,7 @@ import {
 const form = document.getElementById("resaw");
 const results = document.getElementById("results");
 const caption = results.closest("table").caption;
-const COLUMNS = 7;
+const COLUMNS = 8;
 
 const fields = Object.fromEntries(
   ["stock", "piece", "kerfs", "boards"].map((name) => {
@@ -89,6 +90,7 @@ function resultRow(stock, piece, kerf, boards) {
     cell("td", answer.cuts.toString()),
     cell("td", formatLength(answer.sawdust)),
     cell("td", formatLength(answer.offcut)),
+    cell("td", formatPercent(answer.waste)),
   );
 }
 
