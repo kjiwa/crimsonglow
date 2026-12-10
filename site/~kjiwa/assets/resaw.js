@@ -1,11 +1,19 @@
 // Resaw: what a stack of n boards yields in m pieces,
 //   n * stock = m * piece + sawdust + offcut
-// and the smallest n with the least excess, which leaves no offcut. Both are
-// in rational arithmetic, so 3/32 is never rounded to 0.09375 and back.
+// the share of the stack that is waste (sawdust and offcut), and the smallest n
+// with the least excess, which leaves no offcut. All are in rational arithmetic,
+// so 3/32 is never rounded to 0.09375 and back.
 
 const FRACTION = /^(\d+)\/(\d+)$/;
 const MIXED = /^(\d+)(?:-|\s+)(\d+)\/(\d+)$/;
 const DECIMAL = /^(\d+)(?:\.(\d*))?$|^\.(\d+)$/;
+// Significant digits keep a tiny share from showing as 0%.
+const PERCENT = new Intl.NumberFormat("en", {
+  style: "percent",
+  maximumFractionDigits: 1,
+  maximumSignificantDigits: 2,
+  roundingPriority: "morePrecision",
+});
 
 function gcd(a, b) {
   while (b !== 0n) [a, b] = [b, a % b];
@@ -118,13 +126,15 @@ function sawStack(height, piece, kerf) {
 
 export function cutStack(stockLength, pieceLength, kerfLength, boards) {
   const [stock, piece, kerf, scale] = wholeNumbers(stockLength, pieceLength, kerfLength);
-  const { pieces, cuts, sawdust, offcut } = sawStack(boards * stock, piece, kerf);
+  const height = boards * stock;
+  const { pieces, cuts, sawdust, offcut } = sawStack(height, piece, kerf);
   return {
     boards,
     pieces,
     cuts,
     sawdust: { value: rational(sawdust, scale), style: kerfLength.style },
     offcut: { value: rational(offcut, scale), style: stockLength.style },
+    waste: rational(sawdust + offcut, height),
   };
 }
 
@@ -150,6 +160,10 @@ export function formatLength({ value, style }) {
   const remainder = value.num % value.den;
   if (remainder === 0n) return `${whole}`;
   return whole > 0n ? `${whole}-${remainder}/${value.den}` : `${remainder}/${value.den}`;
+}
+
+export function formatPercent({ num, den }) {
+  return PERCENT.format(Number(num) / Number(den));
 }
 
 function formatDecimal({ num, den }) {
