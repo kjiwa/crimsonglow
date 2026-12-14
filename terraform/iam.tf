@@ -49,7 +49,7 @@ resource "aws_iam_role_policy" "github_deploy" {
       {
         Effect   = "Allow"
         Action   = ["lambda:UpdateFunctionCode", "lambda:GetFunctionConfiguration"]
-        Resource = aws_lambda_function.this.arn
+        Resource = [aws_lambda_function.this.arn, aws_lambda_function.mail_screen.arn]
       }
     ]
   })
@@ -86,7 +86,7 @@ resource "aws_iam_role_policy" "mail_backup" {
 
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [
+    Statement = concat([
       {
         Effect   = "Allow"
         Action   = "s3:ListBucket"
@@ -101,32 +101,18 @@ resource "aws_iam_role_policy" "mail_backup" {
         Effect   = "Allow"
         Action   = "s3:GetObject"
         Resource = "${aws_s3_bucket.archive.arn}/${aws_s3_object.mbsyncrc.key}"
-      },
-      {
-        Effect   = "Allow"
-        Action   = "ssm:GetParameter"
-        Resource = "arn:aws:ssm:${data.aws_region.current.region}:${var.account_id}:parameter/mail/*"
-      },
-      {
-        Effect   = "Allow"
-        Action   = "kms:Decrypt"
-        Resource = data.aws_kms_alias.ssm.target_key_arn
-        Condition = {
-          StringEquals = {
-            "kms:ViaService" = "ssm.${data.aws_region.current.region}.amazonaws.com"
-          }
-        }
-      },
+      }
+      ], local.mail_password_statements, [
       {
         Effect   = "Allow"
         Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
         Resource = "${aws_cloudwatch_log_group.mail_backup.arn}:*"
       }
-    ]
+    ])
   })
 }
 
-data "aws_iam_policy_document" "mail_backup_scheduler_trust" {
+data "aws_iam_policy_document" "scheduler_trust" {
   statement {
     actions = ["sts:AssumeRole"]
 
@@ -145,7 +131,7 @@ data "aws_iam_policy_document" "mail_backup_scheduler_trust" {
 
 resource "aws_iam_role" "mail_backup_scheduler" {
   name               = "mail-backup-scheduler"
-  assume_role_policy = data.aws_iam_policy_document.mail_backup_scheduler_trust.json
+  assume_role_policy = data.aws_iam_policy_document.scheduler_trust.json
 }
 
 resource "aws_iam_role_policy" "mail_backup_scheduler" {
@@ -166,7 +152,7 @@ resource "aws_iam_role_policy" "mail_backup_scheduler" {
 
 # webmail: the Lambda function writes only to its own log group.
 
-data "aws_iam_policy_document" "webmail_trust" {
+data "aws_iam_policy_document" "lambda_trust" {
   statement {
     actions = ["sts:AssumeRole"]
 
@@ -179,7 +165,7 @@ data "aws_iam_policy_document" "webmail_trust" {
 
 resource "aws_iam_role" "webmail" {
   name               = "webmail"
-  assume_role_policy = data.aws_iam_policy_document.webmail_trust.json
+  assume_role_policy = data.aws_iam_policy_document.lambda_trust.json
 }
 
 resource "aws_iam_role_policy" "webmail" {
@@ -193,6 +179,58 @@ resource "aws_iam_role_policy" "webmail" {
         Effect   = "Allow"
         Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
         Resource = "${aws_cloudwatch_log_group.webmail.arn}:*"
+      }
+    ]
+  })
+}
+
+# mail screen: reads the mailbox passwords and calls the one screening model.
+
+resource "aws_iam_role" "mail_screen" {
+  name               = local.mail_screen_name
+  assume_role_policy = data.aws_iam_policy_document.lambda_trust.json
+}
+
+resource "aws_iam_role_policy" "mail_screen" {
+  name = "screen-mail"
+  role = aws_iam_role.mail_screen.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = concat(local.mail_password_statements, [
+      {
+        Effect = "Allow"
+        Action = "bedrock:InvokeModel"
+        Resource = concat(
+          [data.aws_bedrock_inference_profile.mail_screen.inference_profile_arn],
+          data.aws_bedrock_inference_profile.mail_screen.models[*].model_arn
+        )
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+        Resource = "${aws_cloudwatch_log_group.mail_screen.arn}:*"
+      }
+    ])
+  })
+}
+
+resource "aws_iam_role" "mail_screen_scheduler" {
+  name               = "mail-screen-scheduler"
+  assume_role_policy = data.aws_iam_policy_document.scheduler_trust.json
+}
+
+resource "aws_iam_role_policy" "mail_screen_scheduler" {
+  name = "invoke-mail-screen"
+  role = aws_iam_role.mail_screen_scheduler.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "lambda:InvokeFunction"
+        Resource = aws_lambda_function.mail_screen.arn
       }
     ]
   })

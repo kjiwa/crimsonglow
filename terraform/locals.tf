@@ -6,6 +6,26 @@ locals {
   error_page_path = "${replace(local.home, "~", "%7E")}/404.html"
 
   mail_backup_name = "mail-backup"
+  mail_screen_name = "mail-screen"
+
+  # Read access to the mailbox passwords that scripts/mail-password.sh stores.
+  mail_password_statements = [
+    {
+      Effect   = "Allow"
+      Action   = "ssm:GetParameter"
+      Resource = "arn:aws:ssm:${data.aws_region.current.region}:${var.account_id}:parameter/mail/*"
+    },
+    {
+      Effect   = "Allow"
+      Action   = "kms:Decrypt"
+      Resource = data.aws_kms_alias.ssm.target_key_arn
+      Condition = {
+        StringEquals = {
+          "kms:ViaService" = "ssm.${data.aws_region.current.region}.amazonaws.com"
+        }
+      }
+    }
+  ]
 
   redirects = yamldecode(file("${path.module}/../site/_data/redirects.yml"))
 

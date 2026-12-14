@@ -1,10 +1,10 @@
 # Architecture
 
-crimsonglow.ca is a static site, a webmail, and a mailbox backup, all in one AWS account and
-managed by the Terraform in [`terraform/`](../terraform/). The site is files in a private S3
+crimsonglow.ca is a static site, a webmail, a spam screen, and a mailbox backup, all in one AWS
+account and managed by the Terraform in [`terraform/`](../terraform/). The site is files in a private S3
 bucket behind CloudFront. The webmail is Migadu's open-source Alps running in a Lambda function.
-Mail itself is hosted by Migadu, not AWS; AWS holds only the DNS records that point at it and a
-daily copy of every mailbox.
+Mail itself is hosted by Migadu, not AWS; AWS holds the DNS records that point at it, reads new
+mail to screen it, and keeps a daily copy of every mailbox.
 
 ## Serving
 
@@ -39,7 +39,7 @@ flowchart LR
   Adapter, and adds HSTS to its 200 responses. Build, state and limits:
   [`MAIL.md`](MAIL.md#webmail).
 - **Mail delivery.** MX records point at Migadu; SPF, DKIM and DMARC records in the same zone
-  authorise it. AWS never sees a message in transit.
+  authorise it. AWS never carries a message in transit.
 
 ## Deploying
 
@@ -63,6 +63,7 @@ flowchart LR
   role -->|sync pages and assets| site
   role -->|invalidate| cf
   role -->|upload code| alps
+  role -->|upload code| screen["Lambda: mail-screen"]
   operator --> tf
   tf -->|create, change| stack
   tf -->|state| state
@@ -70,15 +71,35 @@ flowchart LR
 
 - **Content** deploys itself. Every push to `main` that passes the `build` job and the shared
   `privacy` workflow syncs the built site to S3, invalidates CloudFront and uploads the webmail
-  bundle. `privacy` ([`kjiwa/.github`](https://github.com/kjiwa/.github)) fails on machine-local
+  and spam screen bundles. `privacy` ([`kjiwa/.github`](https://github.com/kjiwa/.github)) fails on machine-local
   home-directory paths and owner-specific identifiers in tracked files, and on commit emails
   that are not GitHub noreply addresses. GitHub proves its identity to AWS with an OIDC token;
   the `github-deploy` role trusts only this repository's `main` branch and can only write the
-  site bucket, invalidate this distribution and update the webmail function. No long-lived AWS
+  site bucket, invalidate this distribution and update those two functions. No long-lived AWS
   key exists.
 - **Infrastructure** is applied by hand: `scripts/tf.sh apply` with an administrator profile.
   The `terraform` workflow runs only `fmt`, `init -backend=false` and `validate`. The state
   lives in its own versioned bucket. Procedure: [`README.md`](../README.md#infrastructure).
+
+## Spam screen
+
+```mermaid
+flowchart LR
+  sched["EventBridge Scheduler<br/>every 5 minutes"]
+  screen["Lambda: mail-screen"]
+  ssm["SSM Parameter Store<br/>mailbox password"]
+  migadu[("Migadu<br/>mailbox")]
+  model["Bedrock model"]
+  alarm["CloudWatch alarm"]
+
+  sched -->|invoke| screen
+  screen -->|read| ssm
+  screen -->|IMAPS, move spam to Junk| migadu
+  screen -->|headers and text| model
+  screen -.->|a run dropped| alarm
+```
+
+What it screens and how to change the model: [`MAIL.md`](MAIL.md#spam-screen).
 
 ## Mail backup
 
@@ -121,13 +142,17 @@ that fails, and it emails again on recovery. Pull behaviour, alerts and restore:
 | Webmail | ACM | Regional certificate for `mail` | TLS for the custom domain |
 | Webmail | Lambda | Function `webmail` with the Lambda Web Adapter layer | Runs Alps; code is uploaded by CI |
 | Webmail | CloudWatch Logs | Log group `/aws/lambda/webmail` | Function logs |
+| Spam screen | EventBridge Scheduler | 5-minute schedule | Starts a run |
+| Spam screen | Lambda | Function `mail-screen` | Moves spam from INBOX to Junk; code is uploaded by CI |
+| Spam screen | Bedrock | Inference profile `mail_screen_model` | Decides which mail is spam |
+| Spam screen | CloudWatch Logs, alarm | Log group `/aws/lambda/mail-screen`, alarms `mail-screen` and `mail-screen-idle` | One line per message; alerts when a run is dropped or runs stop |
 | Mail backup | CloudWatch Logs | Log group `/aws/codebuild/mail-backup` | Build logs |
 | Mail backup | EventBridge Scheduler | Daily schedule | Starts the build |
 | Mail backup | CodeBuild | Project `mail-backup` | Pulls each mailbox with `mbsync` |
 | Mail backup | S3 | `crimsonglow-archive`, versioned | The copies and their history |
 | Mail backup | SSM Parameter Store | `/mail/<address>/password`, set by `mail-password.sh`, not in Terraform | IMAP password for the pull |
 | Mail backup | CloudWatch, SNS | Alarm `mail-backup`, topic `crimsonglow-alerts`, email subscription | Alerts when the backup stops succeeding |
-| Identity | IAM | OIDC provider for GitHub; roles `github-deploy`, `webmail` and two for the backup | CI deploys without keys; each workload gets only what it needs |
+| Identity | IAM | OIDC provider for GitHub; roles `github-deploy`, `webmail`, two for the spam screen and two for the backup | CI deploys without keys; each workload gets only what it needs |
 | State | S3 | `crimsonglow-tfstate`, versioned | Terraform state and lock |
 
 ## Decisions worth knowing

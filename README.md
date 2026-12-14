@@ -1,17 +1,18 @@
 # crimsonglow.ca
 
-Source for [crimsonglow.ca](https://crimsonglow.ca): a Jekyll site, an Alps webmail, a daily
-mailbox backup, and the Terraform that runs them on AWS.
+Source for [crimsonglow.ca](https://crimsonglow.ca): a Jekyll site, an Alps webmail, a spam
+screen and a daily backup for its mailbox, and the Terraform that runs them on AWS.
 
 ## Repository
 
 | Path | Holds |
 |---|---|
 | [`site/`](site/) | Jekyll source; `_site/` is the built output |
-| [`terraform/`](terraform/) | AWS infrastructure: S3, CloudFront, Route 53, IAM, webmail, mail backup |
+| [`terraform/`](terraform/) | AWS infrastructure: S3, CloudFront, Route 53, IAM, webmail, spam screen, mail backup |
 | [`webmail/`](webmail/) | Alps webmail: the pinned Alps commit and the pinned [terraform-aws-alps](https://github.com/kjiwa/terraform-aws-alps) commit whose build produces the bundle |
+| [`mail-screen/`](mail-screen/) | The Lambda function that moves spam from INBOX to Junk, its tests and its model eval |
 | [`scripts/`](scripts/) | POSIX `sh` checks and tooling, plus Python and Node helpers |
-| [`docs/`](docs/) | [`ARCHITECTURE.md`](docs/ARCHITECTURE.md): what is deployed. [`MAIL.md`](docs/MAIL.md): webmail, backup, restore |
+| [`docs/`](docs/) | [`ARCHITECTURE.md`](docs/ARCHITECTURE.md): what is deployed. [`MAIL.md`](docs/MAIL.md): webmail, spam screen, backup, restore |
 | [`.github/`](.github/) | CI, deploy, weekly link check, Terraform checks, Dependabot |
 | [`LICENSE`](LICENSE), [`LICENSE-CONTENT`](LICENSE-CONTENT) | Licenses; see [License](#license) |
 
@@ -40,7 +41,7 @@ In a shell, quote it or prefix it (`cd "./~kjiwa"`): a bare `~kjiwa` expands to 
   `ReadOnlyAccess-<account>`, where `<account>` is `account_id` in
   [`terraform.tfvars`](terraform/terraform.tfvars).
 - Node, matching [`ci.yml`](.github/workflows/ci.yml), to build the site, run the tests and build
-  the webmail bundle; run `npm ci` before building the site.
+  the webmail bundle and the spam screen; run `npm ci` first.
 - Go, matching [`ci.yml`](.github/workflows/ci.yml), plus `git`, `jq` and `zip`, to build the
   webmail bundle.
 - `curl` and `dig` for the live checks.
@@ -62,15 +63,16 @@ In a shell, quote it or prefix it (`cd "./~kjiwa"`): a bare `~kjiwa` expands to 
 | `make build` | Build the site with Jekyll, then bundle and minify its JavaScript in `_site/` with [esbuild](https://esbuild.github.io/) |
 | `make check` | Build, then validate redirect targets and internal links and images |
 | `make lint` | Run `shellcheck` over `scripts/*.sh` |
-| `make test` | Run the Node tests in `scripts/*.test.mjs` |
+| `make test` | Run the Node tests in `scripts/` and `mail-screen/` |
 | `make webmail` | Build `webmail/dist/alps.zip`; run `make build` first, it reads the built design tokens |
+| `make mail-screen` | Build `mail-screen/dist/mail-screen.zip` |
 | `make check-live` | Query the live host: headers, routes, mail DNS. Not part of CI. `CHECK_CONNECT_TO=<host>` sends its HTTP requests to another origin, such as a CloudFront domain, before DNS points at it |
 | `make link-check` | Build, then validate internal and external links; the weekly workflow runs it |
 | `make og-card` | Regenerate `site/~kjiwa/assets/og-card.png` |
 | `make serve` | Serve `site/_site` at <http://localhost:8000/~kjiwa/> |
 
-[CI](.github/workflows/ci.yml) runs `make lint test check` and `make webmail` on every push to `main`
-and every pull request, so run both before you open one. Preview with `make serve`, not
+[CI](.github/workflows/ci.yml) runs `make lint test check`, `make webmail` and `make mail-screen` on every push to
+`main` and every pull request, so run them before you open one. Preview with `make serve`, not
 `jekyll serve`: Jekyll's dev server hides every path starting with `~` by design
 (`NondisclosureName => [".ht*", "~*"]` in
 [`serve.rb`](https://github.com/jekyll/jekyll/blob/main/lib/jekyll/commands/serve.rb)), so
@@ -118,8 +120,9 @@ Terraform version read from [`.terraform-version`](.terraform-version). `trivy` 
 configuration; an accepted finding is a `#trivy:ignore:<id>` comment above its resource, with the
 reason. Run the first locally with `pre-commit run --all-files`.
 
-[`scripts/webmail-deploy.sh`](scripts/webmail-deploy.sh) uploads `webmail/dist/alps.zip` to the
-Lambda function with ambient AWS credentials; CI runs it on every deploy.
+[`scripts/lambda-deploy.sh`](scripts/lambda-deploy.sh) `<function> <zip>` uploads a build to a
+Lambda function with ambient AWS credentials; CI runs it for the webmail and the spam screen on
+every deploy.
 
 ## Deploy
 

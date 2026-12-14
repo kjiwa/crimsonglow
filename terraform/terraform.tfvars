@@ -47,3 +47,5 @@ mailboxes = {
 }
 
 alert_emails = ["kamil.jiwa@gmail.com"]
+
+mail_screen_model = "global.amazon.nova-2-lite-v1:0"

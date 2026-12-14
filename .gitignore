@@ -28,5 +28,6 @@ __pycache__/
 # Node
 node_modules/
 
-# Webmail build output
+# Lambda build output
 webmail/dist/
+mail-screen/dist/
