@@ -47,3 +47,20 @@ resource "aws_cloudwatch_metric_alarm" "mail_screen" {
   alarm_actions       = [aws_sns_topic.this.arn]
   ok_actions          = [aws_sns_topic.this.arn]
 }
+
+# Catches a schedule that stopped reaching the function, which drops nothing.
+resource "aws_cloudwatch_metric_alarm" "mail_screen_idle" {
+  alarm_name          = "${local.mail_screen_name}-idle"
+  alarm_description   = "The spam screen has not run for 15 minutes, so new mail is reaching INBOX unscreened."
+  namespace           = "AWS/Lambda"
+  metric_name         = "Invocations"
+  dimensions          = { FunctionName = aws_lambda_function.mail_screen.function_name }
+  statistic           = "Sum"
+  period              = 900
+  evaluation_periods  = 1
+  threshold           = 1
+  comparison_operator = "LessThanThreshold"
+  treat_missing_data  = "breaching"
+  alarm_actions       = [aws_sns_topic.this.arn]
+  ok_actions          = [aws_sns_topic.this.arn]
+}

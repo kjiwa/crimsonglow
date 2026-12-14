@@ -42,7 +42,7 @@ async function load(address, { spamUids, ownAddresses }) {
     const known = correspondents(await summaries(client, sent), [address, ...ownAddresses]);
     const inbox = await folderMessages(client, "INBOX");
     const filed = await folderMessages(client, junk);
-    const wanted = new Set(inbox.map(({ messageId }) => messageId));
+    const wanted = new Set(inbox.map(({ messageId }) => messageId).filter(Boolean));
     const labelled = [
       ...inbox.map((message) => ({ ...message, spam: spamUids.has(message.uid), leaked: spamUids.has(message.uid) })),
       ...filed

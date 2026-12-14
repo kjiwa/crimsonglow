@@ -1,7 +1,7 @@
 #!/bin/sh
 # Stores a mailbox's IMAP password in SSM at /mail/<address>/password, with @
 # written as _at_ because parameter names disallow it (mbsyncrc.tftpl applies
-# the same mapping), for the daily backup. Terraform never sees the password, so
+# the same mapping), for the daily backup and the spam screen. Terraform never sees the password, so
 # it stays out of state. Uses AdministratorAccess unless AWS_PROFILE is set.
 
 set -eu

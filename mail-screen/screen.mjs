@@ -4,7 +4,9 @@ import { correspondents, inWindow, isKnownSender, specialFolders, summaries } fr
 const SOURCE_LIMIT = 1024 * 1024;
 
 async function arrivals(client, bounds) {
-  const uids = (await client.search({ since: bounds.from }, { uid: true })) || [];
+  const uids = await client.search({ since: bounds.from }, { uid: true });
+  // imapflow answers false, not an error, when the server refuses the search.
+  if (!uids) throw new Error("search failed");
   if (uids.length === 0) return [];
   const messages = await client.fetchAll(uids, { internalDate: true }, { uid: true });
   return messages.filter(({ internalDate }) => inWindow(internalDate, bounds)).map(({ uid }) => uid);

@@ -100,3 +100,15 @@ test("a failed classification leaves the message and screens the rest", async ()
   assert.equal(result.failures, 1);
   assert.deepEqual(result.moved, [[2, "Junk"]]);
 });
+
+test("a refused search fails the run", async () => {
+  const client = { ...fakeClient([]), search: async () => false };
+  const screen = screenMailbox(client, {
+    address: "me@x.test",
+    ownAddresses: [],
+    bounds: windowBounds(NOW),
+    judge: spam,
+    log: () => {},
+  });
+  await assert.rejects(screen, /search failed/);
+});

@@ -55,7 +55,8 @@ resource "aws_lambda_function" "mail_screen" {
   architectures = ["arm64"]
   handler       = "index.handler"
   memory_size   = 512
-  timeout       = 60
+  # Room for a burst of mail, still inside the 5-minute schedule.
+  timeout = 240
 
   filename         = data.archive_file.mail_screen_placeholder.output_path
   source_code_hash = data.archive_file.mail_screen_placeholder.output_base64sha256

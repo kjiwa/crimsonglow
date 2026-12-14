@@ -90,7 +90,7 @@ to Junk. It never deletes. Junk empties after 30 days; the backup keeps a copy.
   `alert_emails` are never screened, unless the message fails DMARC.
 - **A message you move back to INBOX stays there:** only newly delivered mail is screened.
 - **If a check fails** (model or mail server unavailable), the message stays in INBOX. An alarm
-  emails when a run fails all its retries.
+  emails when a run fails all its retries, and another when runs stop for 15 minutes.
 - **Why a message moved:** the `/aws/lambda/mail-screen` log group holds one line per message with
   the verdict and the model's reason.
 

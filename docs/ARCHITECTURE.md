@@ -145,7 +145,7 @@ that fails, and it emails again on recovery. Pull behaviour, alerts and restore:
 | Spam screen | EventBridge Scheduler | 5-minute schedule | Starts a run |
 | Spam screen | Lambda | Function `mail-screen` | Moves spam from INBOX to Junk; code is uploaded by CI |
 | Spam screen | Bedrock | Inference profile `mail_screen_model` | Decides which mail is spam |
-| Spam screen | CloudWatch Logs, alarm | Log group `/aws/lambda/mail-screen`, alarm `mail-screen` | One line per message; alerts when a run is dropped |
+| Spam screen | CloudWatch Logs, alarm | Log group `/aws/lambda/mail-screen`, alarms `mail-screen` and `mail-screen-idle` | One line per message; alerts when a run is dropped or runs stop |
 | Mail backup | CloudWatch Logs | Log group `/aws/codebuild/mail-backup` | Build logs |
 | Mail backup | EventBridge Scheduler | Daily schedule | Starts the build |
 | Mail backup | CodeBuild | Project `mail-backup` | Pulls each mailbox with `mbsync` |
