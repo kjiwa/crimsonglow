@@ -1,7 +1,7 @@
 # Mail
 
-Mail is hosted by Migadu. This repository owns three things around it: the DNS records, the
-webmail at `mail.crimsonglow.ca`, and a daily backup. How they fit into AWS:
+Mail is hosted by Migadu. This repository owns four things around it: the DNS records, the
+webmail at `mail.crimsonglow.ca`, a spam screen, and a daily backup. How they fit into AWS:
 [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## Webmail
@@ -76,6 +76,34 @@ skipped and counted at the foot of the page.
 Move the record to `p=quarantine` once the verdict names it and Migadu is the only source listed. A
 source that fails DMARC must be fixed or retired first; at `quarantine` its mail goes to spam.
 
+## Spam screen
+
+Migadu scores mail on arrival but does not learn from what you file as junk, so a second check
+runs here. Every 5 minutes the `mail-screen` function reads the mail that reached INBOX in the
+last window, asks the Bedrock model in `mail_screen_model`
+([`terraform.tfvars`](../terraform/terraform.tfvars)) whether each message is spam, and moves spam
+to Junk. It never deletes. Junk empties after 30 days; the backup keeps a copy.
+
+- **What the model sees:** the sender, recipient, subject and date headers, the authentication
+  results, and the first 8,000 characters of the text. Attachments are never sent.
+- **Senders you have written to** (To and Cc in Sent), your mailboxes and the addresses in
+  `alert_emails` are never screened, unless the message fails DMARC.
+- **A message you move back to INBOX stays there:** only newly delivered mail is screened.
+- **If a check fails** (model or mail server unavailable), the message stays in INBOX. An alarm
+  emails when a run fails all its retries.
+- **Why a message moved:** the `/aws/lambda/mail-screen` log group holds one line per message with
+  the verdict and the model's reason.
+
+To compare models against your own INBOX and Junk, read-only:
+
+```sh
+AWS_PROFILE=AdministratorAccess-<account> node mail-screen/eval.mjs <address> <model id>...
+```
+
+`--spam <uid,...>` counts those INBOX messages as spam, and `--own <address,...>` mirrors
+`alert_emails`. Anthropic models on Bedrock need the account's use-case form first, and Claude 5.5
+models reject the `temperature` that [`classify.mjs`](../mail-screen/classify.mjs) sets.
+
 ## Mailboxes
 
 Add a mailbox:
@@ -83,7 +111,7 @@ Add a mailbox:
 1. Create it in Migadu.
 2. Add its address to `mailboxes` in [`terraform.tfvars`](../terraform/terraform.tfvars).
 3. Store its IMAP password: `scripts/mail-password.sh <address>`.
-4. Apply: `scripts/tf.sh apply`.
+4. Apply: `scripts/tf.sh apply`. The mailbox is now backed up and screened.
 
 Rotate a password: change it in Migadu, then run `scripts/mail-password.sh <address>`. No apply
 is needed.

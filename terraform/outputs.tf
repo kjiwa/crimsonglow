@@ -32,3 +32,8 @@ output "webmail_api_domain" {
   description = "API Gateway regional domain of the webmail; probe an origin directly with CHECK_CONNECT_TO."
   value       = aws_apigatewayv2_domain_name.this.domain_name_configuration[0].target_domain_name
 }
+
+output "mail_screen_function" {
+  description = "Lambda function the CI deploy job updates with the built spam screen."
+  value       = aws_lambda_function.mail_screen.function_name
+}

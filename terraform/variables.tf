@@ -54,16 +54,21 @@ variable "default_tags" {
 }
 
 variable "mailboxes" {
-  description = "Migadu mailboxes backed up daily, keyed by address. Each password lives in SSM at /mail/<address with @ as _at_>/password, set by scripts/mail-password.sh."
+  description = "Migadu mailboxes backed up daily and screened for spam, keyed by address. Each password lives in SSM at /mail/<address with @ as _at_>/password, set by scripts/mail-password.sh."
   type        = map(object({}))
 }
 
 variable "alert_emails" {
-  description = "Addresses subscribed to alarm notifications; must not be hosted on this domain, because alerts about mail cannot depend on that mail."
+  description = "The operator's own addresses elsewhere: subscribed to alarm notifications and never screened as spam; must not be hosted on this domain, because alerts about mail cannot depend on that mail."
   type        = list(string)
 
   validation {
     condition     = alltrue([for e in var.alert_emails : !endswith(e, "@${var.domain}")])
     error_message = "alert_emails must not use the site's own domain, because a mail outage would then silence the alert."
   }
+}
+
+variable "mail_screen_model" {
+  description = "Bedrock inference profile that decides which new mail is spam; compare candidates with mail-screen/eval.mjs before changing it."
+  type        = string
 }

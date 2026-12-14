@@ -16,6 +16,7 @@ main() {
   _set_variable DISTRIBUTION_ID distribution_id
   _set_variable AWS_ROLE_ARN deploy_role_arn
   _set_variable WEBMAIL_FUNCTION webmail_function
+  _set_variable MAIL_SCREEN_FUNCTION mail_screen_function
 }
 
 main "$@"

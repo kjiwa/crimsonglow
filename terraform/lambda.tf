@@ -45,3 +45,35 @@ resource "aws_lambda_permission" "webmail_api" {
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.this.execution_arn}/*/*"
 }
+
+# Moves spam from INBOX to Junk. CI replaces the code, as for the webmail.
+
+resource "aws_lambda_function" "mail_screen" {
+  function_name = local.mail_screen_name
+  role          = aws_iam_role.mail_screen.arn
+  runtime       = "nodejs24.x"
+  architectures = ["arm64"]
+  handler       = "index.handler"
+  memory_size   = 512
+  timeout       = 60
+
+  filename         = data.archive_file.mail_screen_placeholder.output_path
+  source_code_hash = data.archive_file.mail_screen_placeholder.output_base64sha256
+
+  environment {
+    variables = {
+      MAILBOXES       = jsonencode(keys(var.mailboxes))
+      OTHER_ADDRESSES = jsonencode(var.alert_emails)
+      MODEL_ID        = var.mail_screen_model
+    }
+  }
+
+  logging_config {
+    log_format = "Text"
+    log_group  = aws_cloudwatch_log_group.mail_screen.name
+  }
+
+  lifecycle {
+    ignore_changes = [filename, source_code_hash]
+  }
+}

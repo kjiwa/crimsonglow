@@ -1,6 +1,7 @@
 JEKYLL_ENV ?= production
 SITE = site
 ASSETS = $(SITE)/_site/~kjiwa/assets
+SCREEN_DIST = mail-screen/dist
 
 build:
 	cd $(SITE) && JEKYLL_ENV=$(JEKYLL_ENV) bundle exec jekyll build
@@ -39,10 +40,16 @@ lint:
 	shellcheck -x -P SCRIPTDIR scripts/*.sh
 
 test:
-	node --test scripts/*.test.mjs
+	node --test scripts/*.test.mjs mail-screen/*.test.mjs
 
 webmail:
 	scripts/webmail-build.sh
+
+mail-screen:
+	rm -rf $(SCREEN_DIST)
+	npx --no-install esbuild mail-screen/index.mjs --bundle --platform=node --target=node24 \
+	  --format=cjs --outfile=$(SCREEN_DIST)/index.js --log-level=warning
+	cd $(SCREEN_DIST) && zip -q -X mail-screen.zip index.js
 
 serve: build
 	python3 -m http.server -d $(SITE)/_site 8000
@@ -50,4 +57,4 @@ serve: build
 og-card:
 	scripts/og-card.sh
 
-.PHONY: build check check-live link-check lint test serve og-card webmail
+.PHONY: build check check-live link-check lint test serve og-card webmail mail-screen
