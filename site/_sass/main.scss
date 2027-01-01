@@ -339,12 +339,6 @@ h4:hover .heading-anchor,
   margin: 0;
 }
 
-.content img {
-  display: block;
-  height: auto;
-  max-width: 100%;
-}
-
 .content pre {
   background-color: var(--color-code-bg);
   border: 1px solid var(--color-rule);
@@ -731,6 +725,12 @@ h4:hover .heading-anchor,
   width: 22%;
 }
 
+// References hang, as APA sets them.
+.references p {
+  padding-left: var(--space-4);
+  text-indent: calc(-1 * var(--space-4));
+}
+
 // Contact: in the rail on wide screens, in the footer below.
 .contact {
   font-family: var(--font-mono);
@@ -835,6 +835,11 @@ h4:hover .heading-anchor,
 // Kinship figures: drawn at the size their type matches the page's, so they only ever shrink.
 .kin-figure {
   margin: var(--space-2) 0 var(--space-1);
+}
+
+// A figure that links to its image: the focus ring goes round the drawing.
+.kin-figure a {
+  display: block;
 }
 
 .kin {

@@ -11,7 +11,7 @@ build:
 
 PROOFER_FLAGS = --no-enforce-https \
   --swap-urls '^https\://crimsonglow\.ca:' \
-  --ignore-urls '/^\/$$/'
+  --ignore-urls '/^\/$$/,/rekhtagujarati\.org/'
 
 # Without a UTF-8 locale Ruby reads files as US-ASCII; html-proofer then drops
 # every file with a warning and still exits 0. -E pins the encoding without
@@ -37,7 +37,8 @@ check-live:
 # real rot) are ignored rather than failed. Used by the weekly link-check
 # workflow; kept separate from check because it hits 2004-era posts' external
 # links, which fail intermittently for reasons unrelated to this repo and must
-# never block a build.
+# never block a build. rekhtagujarati.org is skipped: libcurl cannot verify its
+# certificate chain, though browsers open it.
 link-check: build
 	cd $(SITE) && $(PROOFER) ./_site $(PROOFER_FLAGS) --ignore-status-codes "429,999"
 
