@@ -339,6 +339,12 @@ h4:hover .heading-anchor,
   margin: 0;
 }
 
+.content img {
+  display: block;
+  height: auto;
+  max-width: 100%;
+}
+
 .content pre {
   background-color: var(--color-code-bg);
   border: 1px solid var(--color-rule);
@@ -639,13 +645,20 @@ h4:hover .heading-anchor,
 }
 
 .table th,
-.table td {
+.table td,
+.terms th,
+.terms td {
   border-bottom: 1px solid var(--color-rule);
   padding: var(--space-1) 0.375rem;
+}
+
+.table th,
+.table td {
   text-align: right;
 }
 
-.table thead th {
+.table thead th,
+.terms thead th {
   font-size: var(--font-size-xs);
 }
 
@@ -682,6 +695,40 @@ h4:hover .heading-anchor,
   .table td {
     padding-inline: 0.125rem;
   }
+}
+
+// A table of words: cells wrap, and every such table on a page shares its column edges.
+// Below the narrow breakpoint it keeps that width and scrolls in its region.
+.terms {
+  font-size: var(--font-size-sm);
+  margin: 0;
+  min-width: tokens.$breakpoint-narrow;
+  table-layout: fixed;
+  width: 100%;
+}
+
+.terms td {
+  vertical-align: top;
+}
+
+// A caption in a scroll region names the table under it, and stays in view as the region scrolls sideways.
+.table-scroll > .caption {
+  left: 0;
+  position: sticky;
+}
+
+.terms + .caption {
+  margin-top: var(--space-2);
+}
+
+// The columns that list several words or several sources take the width the others spare.
+.terms th:nth-child(3),
+.terms th:nth-child(4) {
+  width: 16%;
+}
+
+.terms th:first-child {
+  width: 22%;
 }
 
 // Contact: in the rail on wide screens, in the footer below.
@@ -778,10 +825,98 @@ h4:hover .heading-anchor,
   stroke-width: 1;
 }
 
-.dos-boot-sector-grid + .caption {
-  margin: 0 auto;
+.dos-boot-sector-grid + .caption,
+.kin-figure + .caption {
+  margin: 0 auto var(--space-2);
   max-width: var(--figure-max-width);
   text-align: center;
+}
+
+// Kinship figures: drawn at the size their type matches the page's, so they only ever shrink.
+.kin-figure {
+  margin: var(--space-2) 0 var(--space-1);
+}
+
+.kin {
+  display: block;
+  height: auto;
+  margin: 0 auto;
+  max-width: 100%;
+}
+
+.kin-wide {
+  display: none;
+}
+
+@media (min-width: tokens.$breakpoint-narrow) {
+  .kin-narrow.kin-paired {
+    display: none;
+  }
+
+  .kin-wide {
+    display: block;
+  }
+}
+
+.kin text {
+  fill: var(--color-text-primary);
+  font-family: var(--font-sans);
+}
+
+.kin .kin-term {
+  font-weight: 600;
+}
+
+.kin .kin-heading {
+  fill: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.kin .kin-gloss {
+  fill: var(--color-text-muted);
+}
+
+.kin .kin-line {
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
+}
+
+.kin .kin-anchor {
+  fill: var(--color-canvas);
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
+}
+
+.kin .kin-ego {
+  fill: var(--color-text-primary);
+  stroke: var(--color-text-primary);
+}
+
+.kin .kin-uncle {
+  fill: var(--color-kin-uncle);
+  stroke: var(--color-kin-uncle);
+}
+
+.kin .kin-aunt {
+  fill: var(--color-kin-aunt);
+  stroke: var(--color-kin-aunt);
+}
+
+.kin .kin-cousin {
+  fill: var(--color-kin-cousin);
+  stroke: var(--color-kin-cousin);
+}
+
+// A bar of shares is one ink: the three hues name English words.
+.kin .kin-bar {
+  fill: var(--color-text-muted);
+}
+
+.kin .kin-empty {
+  fill: var(--color-canvas);
+  stroke-dasharray: 3 2.5;
+  stroke-width: 1.5;
 }
 
 table.dos-boot-sector-parameters {

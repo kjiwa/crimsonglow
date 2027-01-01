@@ -78,7 +78,7 @@ In a shell, quote it or prefix it (`cd "./~kjiwa"`): a bare `~kjiwa` expands to 
 [`serve.rb`](https://github.com/jekyll/jekyll/blob/main/lib/jekyll/commands/serve.rb)), so
 `/~kjiwa/` would always 404.
 
-To screenshot seven pages at phone, tablet, laptop, desktop and wide (1920px) widths in light and
+To screenshot eight pages at phone, tablet, laptop, desktop and wide (1920px) widths in light and
 dark under the production CSP, with [Playwright](https://playwright.dev) and a built site:
 
 ```sh
@@ -87,8 +87,10 @@ PLAYWRIGHT_MODULE=/path/to/node_modules/playwright/index.mjs \
 ```
 
 A post's front matter holds `title`, `description` and, optionally, `repo`: a GitHub `owner/name`
-that the post links as its source. A tool in `_tools/` is a page that does something rather than a
-write-up; it takes `title`, `description` and `date`, and the home page lists it under `tools/`.
+that the post links as its source. A post whose figures are drawn by the site's stylesheet sets
+`feed.excerpt_only`, so the feed carries its description and not the unstyled figures. A tool in
+`_tools/` is a page that does something rather than a write-up; it takes `title`, `description` and
+`date`, and the home page lists it under `tools/`.
 
 ## Infrastructure
 
