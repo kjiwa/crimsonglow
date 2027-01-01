@@ -706,14 +706,19 @@ h4:hover .heading-anchor,
   vertical-align: top;
 }
 
-// The relative a row is about stays in view as the region scrolls sideways. The header band is painted on the
-// row group, so the cell that stays paints its own. Its edge is a shadow, which moves with the cell where a
-// collapsed border would not, and shows that a column cut short is passing under it.
+// The relative a row is about stays in view as the region scrolls sideways, and its edge shows that a column cut
+// short is passing under it. The header band is painted on the row group, so the cell that stays paints its own.
 .terms tbody th,
 .terms thead th:first-child {
-  box-shadow: inset -1px 0 0 var(--color-rule);
+  border-right: 1px solid var(--color-rule);
   left: 0;
   position: sticky;
+}
+
+// Each cell owns its rules, so they stay with a cell that stays: a collapsed border is the table's and scrolls away.
+.content .terms {
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 .terms tbody th {
