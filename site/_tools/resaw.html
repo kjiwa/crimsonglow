@@ -5,14 +5,15 @@ description: >-
   least excess, or what a stack of your own size yields, for each blade kerf.
 date: 2026-12-01
 ---
-<p>To resaw a board is to saw it through its thickness into thinner pieces. Each cut turns a kerf,
-the width of the blade, into sawdust. Glue <var>n</var> boards face to face into a stack and resaw
-it into <var>m</var> pieces. For each kerf you enter, this calculator finds the smallest stack that
-resaws with nothing left over or, when no stack does, the smallest whose last piece comes out too
-thick by the least, never more than a kerf. Give a number of boards to see what a stack of that
+<p>To resaw a board is to saw it parallel to its wide faces into thinner pieces of the same width
+and length. Each cut turns a kerf, the width of the blade, into sawdust. Glue the stock, boards of
+one thickness, face to face into a stack and resaw the stack into pieces. For each kerf you enter,
+this calculator finds the smallest stack, the one with the fewest boards, that resaws with nothing
+left over or, when no stack does, the smallest of the stacks whose last piece comes out too thick
+by the least amount, never more than a kerf. Give a number of boards to see what a stack of that
 size yields instead. Enter fractions such as 1-1/2 or decimals such as 1.5, all in one unit; inches
-and millimetres both work. If you will plane the pieces afterwards, add what the planer takes to
-the piece thickness.</p>
+and millimetres both work. If you will plane the pieces smooth afterwards, add the thickness the
+planer removes to the piece thickness.</p>
 
 <form class="fields" id="resaw" novalidate>
   <div class="field">
@@ -55,10 +56,11 @@ the piece thickness.</p>
   <tbody id="results"></tbody>
 </table>
 </div>
-<p>Stack is the height of the glued boards. Cuts counts every pass of the blade, including one to
-trim a last piece that comes out too thick. Sawdust is the wood the kerfs remove. An offcut is a
-last slice too thin to be a piece. Waste is the sawdust and the offcut together, as a share of the
-stack.</p>
+<p>Stack is the height of the glued boards. Cuts counts the cuts through the stack, however many
+passes over the blade each takes. A last piece that comes out too thick takes one more cut to trim,
+and the table shows that trim in Cuts and in Sawdust, the total thickness the cuts remove. An
+offcut is a last slice too thin to be a piece. Waste is the sawdust and the offcut together, as a
+share of the stack.</p>
 <noscript><p>The calculator needs JavaScript.</p></noscript>
 
 <h2 id="background">Background</h2>
@@ -71,8 +73,8 @@ have than buy more, since whatever is left of a new purchase joins the stockpile
 <p>I have several 2x4 cutoffs that I want to resaw into 3/4" pieces for cabinet face frames and
 rail and stile door frames, and I prefer to waste as little of them as I can. A single 1-1/2"
 board sawn in two leaves one 3/4" piece and one a kerf too thin or, sawn down the middle, two
-each half a kerf too thin. Gluing several boards into a stack first adds wood the kerfs can take
-instead of the pieces.</p>
+each half a kerf too thin. Gluing several boards into a stack first adds wood for the kerfs to
+take, so every piece keeps its full thickness.</p>
 
 <p>A bandsaw is the usual tool for resawing, as its blades are very thin, nearly always 1/16" or
 less. My most accessible tool at the moment is my table saw, and my blades for it are 3/32" and
@@ -96,10 +98,10 @@ between them. Find the smallest natural <var>m</var> and <var>n</var>. In genera
 <h2 id="arithmetic">Arithmetic</h2>
 
 <p>The equation is a linear Diophantine equation, read as a linear congruence in <var>m</var>, and
-the extended Euclidean algorithm solves it. I first met this in MATH 135, Classical Algebra, at the
-University of Waterloo, in the fall of 2000. Congruences need whole numbers, so first scale every
-length by their least common denominator. For my case that is thirty-seconds, where the stock is
-48, the piece 24 and the kerf 3:</p>
+the extended Euclidean algorithm solves it. I first met all three in MATH 135, Classical Algebra,
+at the University of Waterloo, in the fall of 2000. Congruences need whole numbers, so first scale
+every length by their least common denominator. For my case that is thirty-seconds, where the stock
+is 48, the piece 24 and the kerf 3:</p>
 
 <div class="derivation">
   <div><span class="derivation-step"></span><span class="derivation-terms"><span class="derivation-term">(3/2)n</span> <span class="derivation-term">= (3/4)m</span> <span class="derivation-term derivation-op">+ (3/32)(m - 1)</span></span></div>
@@ -110,9 +112,9 @@ length by their least common denominator. For my case that is thirty-seconds, wh
 </div>
 
 <p>By Bézout's identity the congruence has a solution exactly when
-<code>g = gcd(piece + kerf, stock)</code> divides the kerf. Here <code>gcd(27, 48) = 3</code>
-does, and dividing through by 3 leaves <code>9m ≡ 1 (mod 16)</code>: <var>m</var> is the inverse
-of 9 modulo 16.</p>
+<code>g = gcd(piece + kerf, stock)</code> divides the kerf, where piece, kerf and stock are the
+lengths scaled to whole numbers. Here <code>gcd(27, 48) = 3</code> does, and dividing through by 3
+leaves <code>9m ≡ 1 (mod 16)</code>: <var>m</var> is the inverse of 9 modulo 16.</p>
 
 <p>Euclid's algorithm divides 16 by 9, then each divisor by its remainder, until the remainder
 is 1:</p>
@@ -135,24 +137,27 @@ using the second line, <code>2 = 9 - 7</code>, and the 7 using the first,
   <div>  = 4 × 16 - 7 × 9</div>
 </div>
 
-<p>Any multiple of 16 is 0 mod 16, so <code>-7 × 9 ≡ 1 (mod 16)</code>: the inverse of 9 is -7,
-or 9 once 16 is added to make it positive. Check: <code>9 × 9 = 81 = 5 × 16 + 1</code>. So
-<code>m = 9</code> and <code>n = (27 × 9 - 3) / 48 = 5</code>: five boards glued into a
-7-1/2" stack give nine pieces. Every other answer adds 16 to <var>m</var> and 9 to <var>n</var>,
-so this one is the smallest. The eight kerfs turn exactly one piece's worth of wood into sawdust,
-a tenth of the stack. My 1/8" blade gives seven pieces from four boards: its six kerfs make the
-same 3/4" of sawdust from a 6" stack, an eighth of it.</p>
+<p>Any multiple of 16 is 0 mod 16, so <code>-7 × 9 ≡ 1 (mod 16)</code>: the inverse of 9 is -7
+or, once 16 is added to make it positive, 9 itself. Check: <code>9 × 9 = 81 = 5 × 16 + 1</code>.
+So <code>m = 9</code> and <code>n = (27 × 9 - 3) / 48 = 5</code>: five boards glued into a
+7-1/2" stack give nine pieces. Every other answer adds a multiple of 16 to <var>m</var>, and each
+16 adds <code>27 × 16 / 48 = 9</code> to <var>n</var>, so this one is the smallest. The eight kerfs
+turn exactly one piece's worth of wood into sawdust, a tenth of the stack. My 1/8" blade gives
+seven pieces from four boards: its six kerfs make the same 3/4" of sawdust from a 6" stack, an
+eighth of it.</p>
 
-<p>When <var>g</var> does not divide the kerf, no stack comes out even. Cutting 1/4" pieces from
-3/4" stock with a 1/8" kerf is one such case: in eighths, <code>gcd(2 + 1, 6) = 3</code> does not
-divide 1. The last piece then comes out too thick. The stack and the pieces with their kerfs are
-both multiples of <var>g</var>, so the excess is the kerf plus a multiple of <var>g</var>, and the
-least it can be is the kerf mod <var>g</var>. That excess is never more than a kerf, so one more
-cut turns it into sawdust, or the planer takes it off. Subtract the excess from the kerf on the
-right of the congruence and the congruence is solvable again; its least <var>m</var> gives the
-smallest stack with the least excess. In the example that is a single board and two cuts: the first
-leaves a 1/4" piece and 3/8" over, and the second saws another 1/4" piece from that, leaving nothing
-but its kerf in sawdust.</p>
+<p>When <var>g</var> does not divide the kerf, the congruence has no solution, and no stack resaws
+with nothing left over. Cutting 1/4" pieces from 3/4" stock with a 1/8" kerf is one such case: in
+eighths, <code>gcd(2 + 1, 6) = 3</code> does not divide 1. The last piece then comes out too thick
+by an excess, the stack less <var>m</var> pieces and the <var>m</var> - 1 kerfs between them:
+<code>excess = stock × n - (piece + kerf) × m + kerf</code>. The stock and a piece with its kerf
+are both multiples of <var>g</var>, so the excess is the kerf plus a multiple of <var>g</var>, and
+the least it can be is the kerf mod <var>g</var>. The least excess is never more than a kerf, so
+one more cut turns it into sawdust, or the planer takes it off. Subtract the excess from the kerf
+on the right of the congruence and the congruence is solvable again; its least <var>m</var> gives
+the smallest stack with the least excess. In the example that is a single board, two pieces and
+two cuts: the first cut leaves a 1/4" piece and 3/8" over, which is a second piece 1/8" too thick,
+and the second cut turns that 1/8", a whole kerf, into sawdust.</p>
 
 <p>Both cases fit in a few lines of Python, with the lengths already whole numbers.
 <code>pow(x, -1, modulus)</code> is the inverse of <var>x</var>, and <code>or modulus</code>
@@ -173,11 +178,12 @@ def smallest_stack(stock, piece, kerf):
     return boards, pieces, excess
 {% endhighlight %}
 
-<p>A stack of your own size needs no congruence. A stack of height <var>H</var> holds
-<code>m = floor((H + kerf) / (piece + kerf))</code> pieces. When <var>m</var> is 0 the whole stack
-is an offcut. Otherwise <code>L = H - m × piece - (m - 1) × kerf</code> is left after the pieces.
-If <var>L</var> is not zero, one more cut frees the last piece: up to a kerf of <var>L</var>
-becomes sawdust, and the rest is an offcut thinner than a piece. The smallest stack never leaves
-more than a kerf, so it has no offcut.</p>
+<p>A stack of your own size needs no congruence. A stack of <var>n</var> boards has height
+<code>H = stock × n</code> and holds <code>m = floor((H + kerf) / (piece + kerf))</code> pieces.
+When <var>m</var> is 0 the whole stack is an offcut. Otherwise
+<code>L = H - m × piece - (m - 1) × kerf</code> is left after the pieces. If <var>L</var> is not
+zero, one more cut frees the last piece: up to a kerf of <var>L</var> becomes sawdust, and the rest
+is an offcut thinner than a piece. At the smallest stack <var>L</var> is the excess, never more than
+a kerf, so that stack has no offcut.</p>
 
 <script type="module" src="{{ site.home }}/assets/resaw-form.js?v={{ site.time | date: '%s' }}"></script>
