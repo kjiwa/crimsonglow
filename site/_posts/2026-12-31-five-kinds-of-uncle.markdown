@@ -142,9 +142,9 @@ Each relative has the Kutchi words found in print, then the Gujarati, then the S
 
 <div class="table-scroll" tabindex="0" role="region" aria-label="Kinship terms in Kutchi, Gujarati, and Sindhi" markdown="1">
 
-<div class="caption" id="terms-parents-and-grandparents">Parents and Grandparents</div>
+<div class="caption" id="terms-parents-grandparents-and-great-grandparents">Parents, Grandparents, and Great-Grandparents</div>
 
-<table class="terms" aria-labelledby="terms-parents-and-grandparents">
+<table class="terms" aria-labelledby="terms-parents-grandparents-and-great-grandparents">
 <thead><tr><th scope="col">Relative</th><th scope="col">Kutchi</th><th scope="col">Gujarati</th><th scope="col">Sindhi</th><th scope="col">Kutchi sources</th></tr></thead>
 <tbody>
 <tr><th scope="row">father</th><td><em>pe</em>, <em>adha</em>, <em>abha</em>, <em>bhabha</em>, <em>babal</em>, <em>bava</em>, <em>bapa</em>, <em>bha</em>, <em>pai</em></td><td><em>bap</em>, <em>pita</em></td><td><em>piu</em>, <em>babo</em></td><td>Karani, Ranchhodji, Grierson, Jobanputra, Turner, Neela, Rohra</td></tr>
@@ -158,9 +158,9 @@ Each relative has the Kutchi words found in print, then the Gujarati, then the S
 </tbody>
 </table>
 
-<div class="caption" id="terms-fathers-side">Father’s Side</div>
+<div class="caption" id="terms-uncles-and-aunts-on-the-fathers-side">Uncles and Aunts on the Father’s Side</div>
 
-<table class="terms" aria-labelledby="terms-fathers-side">
+<table class="terms" aria-labelledby="terms-uncles-and-aunts-on-the-fathers-side">
 <thead><tr><th scope="col">Relative</th><th scope="col">Kutchi</th><th scope="col">Gujarati</th><th scope="col">Sindhi</th><th scope="col">Kutchi sources</th></tr></thead>
 <tbody>
 <tr><th scope="row">father’s elder brother</th><td><em>vado bapa</em></td><td><em>mota bapu</em>, <em>moto bapa</em></td><td><em>babo</em></td><td>Karani</td></tr>
@@ -172,9 +172,9 @@ Each relative has the Kutchi words found in print, then the Gujarati, then the S
 </tbody>
 </table>
 
-<div class="caption" id="terms-mothers-side">Mother’s Side</div>
+<div class="caption" id="terms-uncles-and-aunts-on-the-mothers-side">Uncles and Aunts on the Mother’s Side</div>
 
-<table class="terms" aria-labelledby="terms-mothers-side">
+<table class="terms" aria-labelledby="terms-uncles-and-aunts-on-the-mothers-side">
 <thead><tr><th scope="col">Relative</th><th scope="col">Kutchi</th><th scope="col">Gujarati</th><th scope="col">Sindhi</th><th scope="col">Kutchi sources</th></tr></thead>
 <tbody>
 <tr><th scope="row">mother’s brother</th><td><em>mamu</em>, <em>mama</em></td><td><em>mama</em></td><td><em>mamo</em></td><td>Karani, Jobanputra, Turner, Neela</td></tr>
@@ -200,9 +200,9 @@ Each relative has the Kutchi words found in print, then the Gujarati, then the S
 </tbody>
 </table>
 
-<div class="caption" id="terms-brothers-and-sisters">Brothers and Sisters</div>
+<div class="caption" id="terms-brothers-sisters-and-their-spouses-and-children">Brothers, Sisters, and Their Spouses and Children</div>
 
-<table class="terms" aria-labelledby="terms-brothers-and-sisters">
+<table class="terms" aria-labelledby="terms-brothers-sisters-and-their-spouses-and-children">
 <thead><tr><th scope="col">Relative</th><th scope="col">Kutchi</th><th scope="col">Gujarati</th><th scope="col">Sindhi</th><th scope="col">Kutchi sources</th></tr></thead>
 <tbody>
 <tr><th scope="row">brother</th><td><em>bha</em>, <em>bhai</em></td><td><em>bhai</em></td><td><em>bhau</em></td><td>Karani, Ranchhodji, Grierson, Jobanputra, Turner, Neela, Rohra</td></tr>
@@ -222,9 +222,9 @@ Each relative has the Kutchi words found in print, then the Gujarati, then the S
 </tbody>
 </table>
 
-<div class="caption" id="terms-husband-wife-and-their-parents">Husband, Wife, and Their Parents</div>
+<div class="caption" id="terms-husband-wife-and-in-laws-of-older-generations">Husband, Wife, and In-Laws of Older Generations</div>
 
-<table class="terms" aria-labelledby="terms-husband-wife-and-their-parents">
+<table class="terms" aria-labelledby="terms-husband-wife-and-in-laws-of-older-generations">
 <thead><tr><th scope="col">Relative</th><th scope="col">Kutchi</th><th scope="col">Gujarati</th><th scope="col">Sindhi</th><th scope="col">Kutchi sources</th></tr></thead>
 <tbody>
 <tr><th scope="row">husband</th><td><em>gharvaro</em>, <em>vanu</em>, <em>var</em></td><td><em>pati</em>, <em>dhani</em></td><td><em>gharvaro</em>, <em>ghotu</em></td><td>Karani, Neela, Rohra</td></tr>
@@ -237,9 +237,9 @@ Each relative has the Kutchi words found in print, then the Gujarati, then the S
 </tbody>
 </table>
 
-<div class="caption" id="terms-husbands-brothers-and-sisters">Husband’s Brothers and Sisters</div>
+<div class="caption" id="terms-husbands-brothers-sisters-and-their-spouses">Husband’s Brothers, Sisters, and Their Spouses</div>
 
-<table class="terms" aria-labelledby="terms-husbands-brothers-and-sisters">
+<table class="terms" aria-labelledby="terms-husbands-brothers-sisters-and-their-spouses">
 <thead><tr><th scope="col">Relative</th><th scope="col">Kutchi</th><th scope="col">Gujarati</th><th scope="col">Sindhi</th><th scope="col">Kutchi sources</th></tr></thead>
 <tbody>
 <tr><th scope="row">husband’s elder brother</th><td><em>jeth</em></td><td><em>jyestha</em>, <em>jeth</em></td><td><em>jethu</em></td><td>Turner, Neela, Rohra</td></tr>
@@ -251,9 +251,9 @@ Each relative has the Kutchi words found in print, then the Gujarati, then the S
 </tbody>
 </table>
 
-<div class="caption" id="terms-wifes-brothers-and-sisters">Wife’s Brothers and Sisters</div>
+<div class="caption" id="terms-wifes-brothers-sisters-and-their-spouses">Wife’s Brothers, Sisters, and Their Spouses</div>
 
-<table class="terms" aria-labelledby="terms-wifes-brothers-and-sisters">
+<table class="terms" aria-labelledby="terms-wifes-brothers-sisters-and-their-spouses">
 <thead><tr><th scope="col">Relative</th><th scope="col">Kutchi</th><th scope="col">Gujarati</th><th scope="col">Sindhi</th><th scope="col">Kutchi sources</th></tr></thead>
 <tbody>
 <tr><th scope="row">wife’s brother</th><td><em>sal</em>, <em>salo</em>, <em>sar</em></td><td><em>salo</em></td><td><em>salo</em></td><td>Karani, Ranchhodji, Turner, Neela</td></tr>
@@ -263,9 +263,9 @@ Each relative has the Kutchi words found in print, then the Gujarati, then the S
 </tbody>
 </table>
 
-<div class="caption" id="terms-children-and-grandchildren">Children and Grandchildren</div>
+<div class="caption" id="terms-children-their-spouses-and-parents-in-law-and-grandchildren">Children, Their Spouses and Parents-in-Law, and Grandchildren</div>
 
-<table class="terms" aria-labelledby="terms-children-and-grandchildren">
+<table class="terms" aria-labelledby="terms-children-their-spouses-and-parents-in-law-and-grandchildren">
 <thead><tr><th scope="col">Relative</th><th scope="col">Kutchi</th><th scope="col">Gujarati</th><th scope="col">Sindhi</th><th scope="col">Kutchi sources</th></tr></thead>
 <tbody>
 <tr><th scope="row">son</th><td><em>putar</em>, <em>put</em>, <em>ningaro</em>, <em>putra</em></td><td><em>dikro</em>, <em>beto</em></td><td><em>putu</em></td><td>Karani, Ranchhodji, Grierson, Turner, Neela, Rohra</td></tr>
@@ -281,9 +281,9 @@ Each relative has the Kutchi words found in print, then the Gujarati, then the S
 </tbody>
 </table>
 
-<div class="caption" id="terms-second-marriages">Second Marriages</div>
+<div class="caption" id="terms-step-relatives-and-co-wives">Step-Relatives and Co-Wives</div>
 
-<table class="terms" aria-labelledby="terms-second-marriages">
+<table class="terms" aria-labelledby="terms-step-relatives-and-co-wives">
 <thead><tr><th scope="col">Relative</th><th scope="col">Kutchi</th><th scope="col">Gujarati</th><th scope="col">Sindhi</th><th scope="col">Kutchi sources</th></tr></thead>
 <tbody>
 <tr><th scope="row">stepmother</th><td><em>matrai</em></td><td>not recorded</td><td>not recorded</td><td>Turner</td></tr>
