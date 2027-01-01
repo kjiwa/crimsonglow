@@ -52,7 +52,7 @@ Age divides the words for a father's brothers and for a husband's brothers. The 
 - A father's brothers: the elder is *vado bapa*, word for word "big father," and the younger is *chacha* or *kaka*.
 - A husband's brothers: the elder is *jeth* and the younger is *der*.
 
-No source divides a mother's brother or a wife's brother by age, or a father's sister, a mother's sister, a husband's sister, or a wife's sister.
+No Kutchi source divides a father's sister, a mother's brother, a mother's sister, a wife's brother, a husband's sister, or a wife's sister by age. Gujarati and Sindhi do not divide a father's sister, a mother's brother, or a mother's sister either. Sindhi does divide a husband's sister, with *mahandi* for the elder, and Gujarati divides a wife's sister, with *patla sasu* for the elder and *sali* for the younger.
 
 A wife is told apart as her husband is: the wife of a *vado bapa* is a *vadi ma*, "big mother," the wife of a *jeth* is a *jethani*, and the wife of a *der* is a *derani*.
 
@@ -97,7 +97,9 @@ My family lived in East Africa for about a century. My dad says the community pi
 
 ## What the Words Say About Women
 
-The husband's side carries more words than the wife's. A wife has six of her husband's relatives named: his elder and younger brothers, their wives, his sister, and her husband (*jeth*, *jethani*, *der*, *derani*, *ninan*, *ninanio*). A husband has three of his wife's: her brother, her sister, and her sister's husband (*sal*, *sali*, *sandhu*). No Kutchi source names her brother's wife. The imbalance is older than Kutchi. Linguists reconstruct words for a husband's brother, his sister, and his brother's wife in Proto-Indo-European, the ancestor of both Kutchi and English, and no such words for a wife's family. Pronk (2023) reads the older imbalance as a sign that a bride left her parents' family and joined her husband's.
+The husband's side is named more finely than the wife's. Each side has four kinds of relative among a spouse's brothers and sisters and the people they marry: a brother, a brother's wife, a sister, and a sister's husband. A spouse's parents are not among the four, because *soro* and *sas* serve both sides. A wife has words for all four kinds on her husband's side, and age divides two of them, which makes six words: his elder and younger brothers, their wives, his sister, and his sister's husband (*jeth*, *der*, *jethani*, *derani*, *ninan*, *ninanio*). A husband has words for three of the four kinds on his wife's side, and age divides none: her brother, her sister, and her sister's husband (*sal*, *sali*, *sandhu*). No Kutchi source names her brother's wife, whom Gujarati calls *salaveli*.
+
+The finer naming of the husband's side is older than Kutchi. In Proto-Indo-European, the ancestor of both Kutchi and English, linguists reconstruct words for a husband's brother, his sister, and his brother's wife, and none for a wife's family. Pronk (2023) reads the Proto-Indo-European words as a sign that a bride left her parents' family and joined her husband's. Kutchi names the wife's side too, and divides only the husband's by age.
 
 A word for mother is said to more women than a mother. *Bhabhi*, one of the words for a brother's wife, is also a word for mother in Ranchhodji and Grierson. A *vadi ma* is a mother by name, and so is each grandmother, *dadima* and *nani ma*. I read this as a brother's wife or an older woman being looked to as a mother, which shows what was asked of the older women. Men's words stretch the same way: *adha* is a word for a father and for an elder brother, and a *vado bapa* is a father by name.
 
@@ -243,6 +245,7 @@ Each relative has the Kutchi words found in print, then the Gujarati, then the S
 <tr><th scope="row">husband’s younger brother</th><td><em>der</em></td><td><em>diyar</em></td><td><em>deru</em></td><td>Karani, Neela, Rohra</td></tr>
 <tr><th scope="row">husband’s younger brother’s wife</th><td><em>derani</em></td><td><em>derani</em></td><td><em>derani</em></td><td>Karani, Neela, Rohra</td></tr>
 <tr><th scope="row">husband’s sister</th><td><em>ninan</em></td><td><em>nanan</em></td><td><em>ninan</em></td><td>Karani, Neela</td></tr>
+<tr><th scope="row">husband’s elder sister</th><td>not recorded</td><td>not recorded</td><td><em>mahandi</em></td><td></td></tr>
 <tr><th scope="row">husband’s sister’s husband</th><td><em>ninanio</em></td><td><em>nandoi</em></td><td>not recorded</td><td>Karani</td></tr>
 </tbody>
 </table>
@@ -255,6 +258,7 @@ Each relative has the Kutchi words found in print, then the Gujarati, then the S
 <tr><th scope="row">wife’s brother</th><td><em>sal</em>, <em>salo</em>, <em>sar</em></td><td><em>salo</em></td><td><em>salo</em></td><td>Karani, Ranchhodji, Turner, Neela</td></tr>
 <tr><th scope="row">wife’s brother’s wife</th><td>not recorded</td><td><em>salaveli</em></td><td>not recorded</td><td></td></tr>
 <tr><th scope="row">wife’s sister</th><td><em>sali</em>, <em>sar</em>, <em>sal</em></td><td><em>sali</em></td><td><em>sali</em></td><td>Ranchhodji, Turner, Neela</td></tr>
+<tr><th scope="row">wife’s elder sister</th><td>not recorded</td><td><em>patla sasu</em></td><td>not recorded</td><td></td></tr>
 <tr><th scope="row">wife’s sister’s husband</th><td><em>sandhu</em>, <em>sadhu</em></td><td><em>sadu</em></td><td><em>sandhu</em></td><td>Ranchhodji, Turner, Neela</td></tr>
 </tbody>
 </table>
@@ -313,7 +317,7 @@ Murdock, G. P., Textor, R., Barry, H., III, White, D. R., Gray, J. P., & Divale,
 
 Neela J. (1977). *Descriptive analysis of Halai Bhatia (a sub-dialect of Kacchi)* [Doctoral thesis, University of Bombay]. Internet Archive. <https://archive.org/details/20240512_20240512_1426>
 
-Passmore, S., Barth, W., Greenhill, S. J., Quinn, K., Sheard, C., Argyriou, P., Birchall, J., Bowern, C., Calladine, J., Deb, A., Diederen, A., Metsäranta, N. P., Araujo, L. H., Schembri, R., Hickey-Hall, J., Honkola, T., Mitchell, A., Poole, L., Rácz, P. M., … Jordan, F. M. (2023). Kinbank: A global database of kinship terminology. *PLOS ONE, 18*(5), Article e0283218. <https://doi.org/10.1371/journal.pone.0283218>
+Passmore, S., Barth, W., Greenhill, S. J., Quinn, K., Sheard, C., Argyriou, P., Birchall, J., Bowern, C., Calladine, J., Deb, A., Diederen, A., Metsäranta, N. P., Araujo, L. H., Schembri, R., Hickey-Hall, J., Honkola, T., Mitchell, A., Poole, L., Rácz, P. M., . . . Jordan, F. M. (2023). Kinbank: A global database of kinship terminology. *PLOS ONE, 18*(5), Article e0283218. <https://doi.org/10.1371/journal.pone.0283218>
 
 Pronk, T. (2023). Mobility, kinship, and marriage in Indo-European society. In K. Kristiansen, G. Kroonen, & E. Willerslev (Eds.), *The Indo-European puzzle revisited: Integrating archaeology, genetics, and linguistics* (pp. 289–295). Cambridge University Press. <https://hdl.handle.net/1887/3643647>
 
