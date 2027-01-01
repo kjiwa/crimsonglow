@@ -6,10 +6,10 @@ description: >-
 date: 2026-12-01
 ---
 <p>To resaw a board is to saw it parallel to its wide faces into thinner pieces of the same width
-and length. Each cut turns a kerf, the width of the blade, into sawdust. Glue boards of one
-thickness, the stock, face to face into a stack and resaw the stack into pieces. For each kerf you
-enter, this calculator finds the smallest stack, the one with the fewest boards, that resaws with
-nothing left over or, when no stack does, the smallest whose last piece comes out too thick by the
+and length. Each cut turns a kerf, the width of the blade, into sawdust. Glue the stock, boards of
+one thickness, face to face into a stack and resaw the stack into pieces. For each kerf you enter,
+this calculator finds the smallest stack, the one with the fewest boards, that resaws with nothing
+left over or, when no stack does, the smallest of those whose last piece comes out too thick by the
 least, never more than a kerf. Give a number of boards to see what a stack of that size yields
 instead. Enter fractions such as 1-1/2 or decimals such as 1.5, all in one unit; inches and
 millimetres both work. If you will plane the pieces smooth afterwards, add the thickness the planer
@@ -57,9 +57,9 @@ removes to the piece thickness.</p>
 </table>
 </div>
 <p>Stack is the height of the glued boards. Cuts counts the cuts through the stack, however many
-passes each takes, including one to trim a last piece that comes out too thick. Sawdust is the total
-thickness the cuts remove, that trim included. An offcut is a last slice too thin to be a piece.
-Waste is the sawdust and the offcut together, as a share of the stack.</p>
+passes over the blade each takes, including one to trim a last piece that comes out too thick.
+Sawdust is the total thickness the cuts remove, that trim included. An offcut is a last slice too
+thin to be a piece. Waste is the sawdust and the offcut together, as a share of the stack.</p>
 <noscript><p>The calculator needs JavaScript.</p></noscript>
 
 <h2 id="background">Background</h2>
@@ -111,9 +111,9 @@ is 48, the piece 24 and the kerf 3:</p>
 </div>
 
 <p>By Bézout's identity the congruence has a solution exactly when
-<code>g = gcd(piece + kerf, stock)</code> divides the kerf, each length taken as its whole number.
-Here <code>gcd(27, 48) = 3</code> does, and dividing through by 3 leaves
-<code>9m ≡ 1 (mod 16)</code>: <var>m</var> is the inverse of 9 modulo 16.</p>
+<code>g = gcd(piece + kerf, stock)</code> divides the kerf, where piece, kerf and stock are the
+lengths scaled to whole numbers. Here <code>gcd(27, 48) = 3</code> does, and dividing through by 3
+leaves <code>9m ≡ 1 (mod 16)</code>: <var>m</var> is the inverse of 9 modulo 16.</p>
 
 <p>Euclid's algorithm divides 16 by 9, then each divisor by its remainder, until the remainder
 is 1:</p>
@@ -146,11 +146,10 @@ turn exactly one piece's worth of wood into sawdust, a tenth of the stack. My 1/
 seven pieces from four boards: its six kerfs make the same 3/4" of sawdust from a 6" stack, an
 eighth of it.</p>
 
-<p>When <var>g</var> does not divide the kerf, no stack comes out even: none is exactly
-<var>m</var> pieces and the <var>m</var> - 1 kerfs between them. Cutting 1/4" pieces from 3/4" stock
-with a 1/8" kerf is one such case: in eighths, <code>gcd(2 + 1, 6) = 3</code> does not divide 1.
-The last piece then comes out too thick by an excess, the stack less <var>m</var> pieces and the
-<var>m</var> - 1 kerfs between them:
+<p>When <var>g</var> does not divide the kerf, the congruence has no solution, so no stack comes
+out even. Cutting 1/4" pieces from 3/4" stock with a 1/8" kerf is one such case: in eighths,
+<code>gcd(2 + 1, 6) = 3</code> does not divide 1. The last piece then comes out too thick by an
+excess, the stack less <var>m</var> pieces and the <var>m</var> - 1 kerfs between them:
 <code>excess = stock × n - (piece + kerf) × m + kerf</code>. The stock and a piece with its kerf
 are both multiples of <var>g</var>, so the excess is the kerf plus a multiple of <var>g</var>, and
 the least it can be is the kerf mod <var>g</var>. The least excess is never more than a kerf, so
