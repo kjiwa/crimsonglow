@@ -138,7 +138,7 @@ The kinship chart at the top of this post gives the Kutchi words. The three char
 
 ## Appendix: Kinship Terms
 
-Each relative has the Kutchi words found in print, then Gujarati, then Sindhi. Several words on a line mean that the sources differ or that one source gives more than one. "Not recorded" means that no word was found, not that the language lacks one. The words are in plain Latin letters, and *v* is the letter many people write *w*.
+Each relative has the Kutchi words found in print, then Gujarati, then Sindhi. Several words on a line mean that the sources differ or that one source gives more than one. "Not recorded" means that no word was found, not that the language lacks one. The words are in plain Latin letters. A word that many people spell with *w* is spelled with *v* here, as in *vado bapa*.
 
 <div class="table-scroll" tabindex="0" role="region" aria-label="Kinship terms in Kutchi, Gujarati, and Sindhi" markdown="1">
 
