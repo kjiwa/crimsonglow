@@ -138,128 +138,160 @@ The kinship chart at the top of this post gives the Kutchi words. The three char
 
 ## Appendix: Kinship Terms
 
-Each relative has the Kutchi words found in print, then Gujarati, then Sindhi. Several words on a line mean that the sources differ or that one source gives more than one. "Not recorded" means that no word was found, not that the language lacks one. The words are in plain Latin letters. A word that many people spell with *w* is spelled with *v* here, as in *vado bapa*.
+Each relative has the Kutchi words found in print, then the Gujarati, then the Sindhi. Several words for one relative mean that the sources differ or that one source gives more than one. Among the Kutchi words, one from Karani's dictionary, the main source, comes first. The last column names the sources that have a Kutchi word for the relative. "Not recorded" means that no word was found, not that the language lacks one. The words are in plain Latin letters. A word that many people spell with *w* is spelled with *v* here, as in *vado bapa*.
 
 <div class="table-scroll" tabindex="0" role="region" aria-label="Kinship terms in Kutchi, Gujarati, and Sindhi" markdown="1">
 
 <div class="caption" id="terms-parents-and-grandparents">Parents and Grandparents</div>
 
-| Relative | Kutchi | Gujarati | Sindhi | Kutchi source |
-|---|---|---|---|---|
-| father | *pe*, *adha*, *abha*, *bhabha*, *babal*, *bava*, *bapa*, *bha*, *pai* | *bap*, *pita* | *piu*, *babo* | Karani, Ranchhodji, Grierson, Jobanputra, Turner, Neela, Rohra |
-| mother | *ma*, *ama*, *ami*, *madi*, *jijal*, *bai*, *ai*, *bhabhi* | *ma* | *ma*, *ai* | Karani, Ranchhodji, Grierson, Jobanputra, Turner, Neela, Rohra |
-| father's father | *dado*, *dadaji* | *dada* | *dado* | Karani, Turner, Neela, Rohra |
-| father's mother | *dadi*, *dadima*, *ai*, *bhabhu* | *dadi* | *dadi* | Karani, Neela |
-| mother's father | *nanabapa*, *nano*, *nanabha* | *aja*, *dada* | *nano* | Karani, Ranchhodji, Neela |
-| mother's mother | *nani ma*, *nani* | *nani* | *nani* | Karani, Ranchhodji, Neela |
-| great-grandfather | *vadda dada* | not recorded | not recorded | Neela |
-| great-grandmother | *vaddi dadi* | not recorded | not recorded | Neela |
-{:.terms aria-labelledby="terms-parents-and-grandparents"}
+<table class="terms" aria-labelledby="terms-parents-and-grandparents">
+<thead><tr><th scope="col">Relative</th><th scope="col">Kutchi</th><th scope="col">Gujarati</th><th scope="col">Sindhi</th><th scope="col">Kutchi sources</th></tr></thead>
+<tbody>
+<tr><th scope="row">father</th><td><em>pe</em>, <em>adha</em>, <em>abha</em>, <em>bhabha</em>, <em>babal</em>, <em>bava</em>, <em>bapa</em>, <em>bha</em>, <em>pai</em></td><td><em>bap</em>, <em>pita</em></td><td><em>piu</em>, <em>babo</em></td><td>Karani, Ranchhodji, Grierson, Jobanputra, Turner, Neela, Rohra</td></tr>
+<tr><th scope="row">mother</th><td><em>ma</em>, <em>ama</em>, <em>ami</em>, <em>madi</em>, <em>jijal</em>, <em>bai</em>, <em>ai</em>, <em>bhabhi</em></td><td><em>ma</em></td><td><em>ma</em>, <em>ai</em></td><td>Karani, Ranchhodji, Grierson, Jobanputra, Turner, Neela, Rohra</td></tr>
+<tr><th scope="row">father’s father</th><td><em>dado</em>, <em>dadaji</em></td><td><em>dada</em></td><td><em>dado</em></td><td>Karani, Turner, Neela, Rohra</td></tr>
+<tr><th scope="row">father’s mother</th><td><em>dadi</em>, <em>dadima</em>, <em>ai</em>, <em>bhabhu</em></td><td><em>dadi</em></td><td><em>dadi</em></td><td>Karani, Neela</td></tr>
+<tr><th scope="row">mother’s father</th><td><em>nanabapa</em>, <em>nano</em>, <em>nanabha</em></td><td><em>aja</em>, <em>dada</em></td><td><em>nano</em></td><td>Karani, Ranchhodji, Neela</td></tr>
+<tr><th scope="row">mother’s mother</th><td><em>nani ma</em>, <em>nani</em></td><td><em>nani</em></td><td><em>nani</em></td><td>Karani, Ranchhodji, Neela</td></tr>
+<tr><th scope="row">great-grandfather</th><td><em>vadda dada</em></td><td>not recorded</td><td>not recorded</td><td>Neela</td></tr>
+<tr><th scope="row">great-grandmother</th><td><em>vaddi dadi</em></td><td>not recorded</td><td>not recorded</td><td>Neela</td></tr>
+</tbody>
+</table>
 
-<div class="caption" id="terms-paternal-line">Paternal Line</div>
+<div class="caption" id="terms-fathers-side">Father’s Side</div>
 
-| Relative | Kutchi | Gujarati | Sindhi | Kutchi source |
-|---|---|---|---|---|
-| father's elder brother | *vado bapa* | *mota bapu*, *moto bapa* | *babo* | Karani |
-| his wife | *vadi ma* | *moti ma* | not recorded | Karani |
-| father's younger brother | *chacha*, *kaka* | *kaka* | *chacho*, *kako* | Karani, Jobanputra, Neela |
-| his wife | *kaki* | *kaki* | *chachi*, *kaki* | Neela |
-| father's sister | *pufi*, *fui* | *fai*, *fui*, *foi* | *phuphi* | Karani, Neela |
-| her husband | *fuo*, *fua* | *foa* | *pupharu* | Karani, Neela |
-{:.terms aria-labelledby="terms-paternal-line"}
+<table class="terms" aria-labelledby="terms-fathers-side">
+<thead><tr><th scope="col">Relative</th><th scope="col">Kutchi</th><th scope="col">Gujarati</th><th scope="col">Sindhi</th><th scope="col">Kutchi sources</th></tr></thead>
+<tbody>
+<tr><th scope="row">father’s elder brother</th><td><em>vado bapa</em></td><td><em>mota bapu</em>, <em>moto bapa</em></td><td><em>babo</em></td><td>Karani</td></tr>
+<tr><th scope="row">father’s elder brother’s wife</th><td><em>vadi ma</em></td><td><em>moti ma</em></td><td>not recorded</td><td>Karani</td></tr>
+<tr><th scope="row">father’s younger brother</th><td><em>chacha</em>, <em>kaka</em></td><td><em>kaka</em></td><td><em>chacho</em>, <em>kako</em></td><td>Karani, Jobanputra, Neela</td></tr>
+<tr><th scope="row">father’s younger brother’s wife</th><td><em>kaki</em></td><td><em>kaki</em></td><td><em>chachi</em>, <em>kaki</em></td><td>Neela</td></tr>
+<tr><th scope="row">father’s sister</th><td><em>pufi</em>, <em>fui</em></td><td><em>fai</em>, <em>fui</em>, <em>foi</em></td><td><em>phuphi</em></td><td>Karani, Neela</td></tr>
+<tr><th scope="row">father’s sister’s husband</th><td><em>fuo</em>, <em>fua</em></td><td><em>foa</em></td><td><em>pupharu</em></td><td>Karani, Neela</td></tr>
+</tbody>
+</table>
 
-<div class="caption" id="terms-maternal-line">Maternal Line</div>
+<div class="caption" id="terms-mothers-side">Mother’s Side</div>
 
-| Relative | Kutchi | Gujarati | Sindhi | Kutchi source |
-|---|---|---|---|---|
-| mother's brother | *mamu*, *mama* | *mama* | *mamo* | Karani, Jobanputra, Turner, Neela |
-| his wife | *mami* | *mami* | *mami* | Neela, Rohra |
-| mother's sister | *masi* | *masi* | *masi* | Karani, Neela, Rohra |
-| her husband | *masa* | *masa* | *masaru* | Neela |
-{:.terms aria-labelledby="terms-maternal-line"}
-
-<div class="caption" id="terms-your-own-generation">Your Own Generation</div>
-
-| Relative | Kutchi | Gujarati | Sindhi | Kutchi source |
-|---|---|---|---|---|
-| brother | *bha*, *bhai* | *bhai* | *bhau* | Karani, Ranchhodji, Grierson, Jobanputra, Turner, Neela, Rohra |
-| elder brother | *vado bhai* | *mota bhai* | *dado*, *jethu* | Neela |
-| younger brother | *nandho bhai* | *bhai* | *bhau* | Neela |
-| sister | *bhen*, *bhenar*, *adhi*, *bhain* | *bahan*, *ben* | *bhenu* | Karani, Grierson, Jobanputra, Turner, Neela, Rohra |
-| elder sister | *vadi bhen* | *moti ben* | *dadi* | Neela |
-| younger sister | *nandhi bhen* | *bahan* | *bhenu* | Neela |
-| brother's wife | *bhabhi*, *bhojai* | *bhabhi*, *bhojai* | *bhabhi*, *bhajai* | Ranchhodji, Turner, Neela |
-| elder brother's wife | *vadi bhojai* | *bhabhi* | *bhabhi* | Neela |
-| younger brother's wife | *nandhi bhojai* | *bhojai* | not recorded | Neela |
-| sister's husband | *bhenuiyo*, *banevi* | *banevi* | *bhenivio* | Karani, Neela |
-| brother's son | *bhatrio*, *bhatrijo*, *bhatriyo* | *bhatrijo* | *bhaityo* | Karani, Turner, Neela |
-| brother's daughter | *bhatriji*, *bhatray* | *bhatriji* | *bhaiti* | Turner, Neela |
-| sister's son | *bhanej*, *bhano* | *bhanej* | *bhanitu* | Turner, Neela |
-| sister's daughter | *bhanej* | *bhaneji* | *bhaniji* | Neela |
-{:.terms aria-labelledby="terms-your-own-generation"}
-
-<div class="caption" id="terms-marriage">Marriage</div>
-
-| Relative | Kutchi | Gujarati | Sindhi | Kutchi source |
-|---|---|---|---|---|
-| husband | *gharvaro*, *vanu*, *var* | *pati*, *dhani* | *gharvaro*, *ghotu* | Karani, Neela, Rohra |
-| wife | *vani*, *vau*, *bayri* | *patni*, *bairi* | *joi* | Karani, Jobanputra, Neela, Rohra |
-| father-in-law | *soro*, *sauro* | *sasaro* | *sahuro* | Karani, Turner, Neela, Rohra |
-| mother-in-law | *sas* | *sasu* | *sasu* | Karani, Ranchhodji, Jobanputra, Turner, Neela, Rohra |
-| mother-in-law's brother | *sas-bha* | not recorded | not recorded | Karani |
-| mother-in-law's mother | *sas-ma* | not recorded | not recorded | Karani |
-| spouse's grandmother | *nani-sas*, *dadima* | not recorded | not recorded | Neela, Rohra |
-| wife's brother | *sal*, *salo*, *sar* | *salo* | *salo* | Karani, Ranchhodji, Turner, Neela |
-| wife's brother's wife | not recorded | *salaveli* | not recorded |  |
-| wife's sister | *sali*, *sar*, *sal* | *sali* | *sali* | Ranchhodji, Turner, Neela |
-| wife's sister's husband | *sandhu*, *sadhu* | *sadu* | *sandhu* | Ranchhodji, Turner, Neela |
-| husband's elder brother | *jeth* | *jyestha*, *jeth* | *jethu* | Turner, Neela, Rohra |
-| his wife | *jethani* | *jethani* | *jethani* | Neela, Rohra |
-| husband's younger brother | *der* | *diyar* | *deru* | Karani, Neela, Rohra |
-| his wife | *derani* | *derani* | *derani* | Karani, Neela, Rohra |
-| husband's sister | *ninan* | *nanan* | *ninan* | Karani, Neela |
-| husband's sister's husband | *ninanio* | *nandoi* | not recorded | Karani |
-{:.terms aria-labelledby="terms-marriage"}
-
-<div class="caption" id="terms-children">Children</div>
-
-| Relative | Kutchi | Gujarati | Sindhi | Kutchi source |
-|---|---|---|---|---|
-| son | *putar*, *put*, *ningaro*, *putra* | *dikro*, *beto* | *putu* | Karani, Ranchhodji, Grierson, Turner, Neela, Rohra |
-| daughter | *dhi*, *niyani* | *dikri*, *beti* | *dhia*, *niani* | Karani, Ranchhodji, Grierson, Turner, Neela, Rohra |
-| son's wife | *no*, *vau* | *vahu* | *nuha* | Karani, Ranchhodji, Jobanputra, Turner, Neela, Rohra |
-| daughter's husband | *jamai* | *jamai* | *jato*, *niano* | Neela, Rohra |
-| son's son | *potro* | *pautra* | *poto* | Karani, Turner, Neela |
-| son's daughter | *potri* | not recorded | not recorded | Turner, Neela |
-| daughter's son | *doitro* | *dohitra* | *dohitro* | Neela |
-| daughter's daughter | *doitri* | not recorded | not recorded | Neela |
-| a child's father-in-law | *viyai*, *vevai* | *vevai* | *senu* | Karani, Neela |
-| a child's mother-in-law | *viyan*, *vevan* | *vevan* | *seni* | Karani, Neela |
-{:.terms aria-labelledby="terms-children"}
-
-<div class="caption" id="terms-second-marriages">Second Marriages</div>
-
-| Relative | Kutchi | Gujarati | Sindhi | Kutchi source |
-|---|---|---|---|---|
-| stepmother | *matrai* | not recorded | not recorded | Turner |
-| step- (of any relative) | *ormai*, *orman*, *matrai* | not recorded | not recorded | Karani, Ranchhodji, Neela |
-| a stepson who came with his mother | *angario* | not recorded | not recorded | Karani |
-| co-wife | *sokh*, *saunkh* | not recorded | not recorded | Turner, Neela |
-{:.terms aria-labelledby="terms-second-marriages"}
+<table class="terms" aria-labelledby="terms-mothers-side">
+<thead><tr><th scope="col">Relative</th><th scope="col">Kutchi</th><th scope="col">Gujarati</th><th scope="col">Sindhi</th><th scope="col">Kutchi sources</th></tr></thead>
+<tbody>
+<tr><th scope="row">mother’s brother</th><td><em>mamu</em>, <em>mama</em></td><td><em>mama</em></td><td><em>mamo</em></td><td>Karani, Jobanputra, Turner, Neela</td></tr>
+<tr><th scope="row">mother’s brother’s wife</th><td><em>mami</em></td><td><em>mami</em></td><td><em>mami</em></td><td>Neela, Rohra</td></tr>
+<tr><th scope="row">mother’s sister</th><td><em>masi</em></td><td><em>masi</em></td><td><em>masi</em></td><td>Karani, Neela, Rohra</td></tr>
+<tr><th scope="row">mother’s sister’s husband</th><td><em>masa</em></td><td><em>masa</em></td><td><em>masaru</em></td><td>Neela</td></tr>
+</tbody>
+</table>
 
 <div class="caption" id="terms-cousins">Cousins</div>
 
-| Relative | Kutchi | Gujarati | Sindhi | Kutchi source |
-|---|---|---|---|---|
-| father's brother's son | *kakejo chokro* | *pitarai bhai* | *sauto* | Neela |
-| father's brother's daughter | *kakeji chokri* | *pitarai bahan* | *sauti* | Neela |
-| father's sister's son | *fuijo chokro* | *foiyat bhai* | *puphatu* | Neela |
-| father's sister's daughter | *fuiji chokri* | *foiyat bahan* | *puphati* | Neela |
-| mother's brother's son | *mamejo chokro* | *maulai bhai* | *marotu* | Neela |
-| mother's brother's daughter | *mameji chokri* | *maulai bahan* | *maroti* | Neela |
-| mother's sister's son | *masijo chokro* | *masiya bhai* | *masatu* | Neela |
-| mother's sister's daughter | *masiji chokri* | *masiya bahan* | *masati* | Neela |
-{:.terms aria-labelledby="terms-cousins"}
+<table class="terms" aria-labelledby="terms-cousins">
+<thead><tr><th scope="col">Relative</th><th scope="col">Kutchi</th><th scope="col">Gujarati</th><th scope="col">Sindhi</th><th scope="col">Kutchi sources</th></tr></thead>
+<tbody>
+<tr><th scope="row">father’s brother’s son</th><td><em>kakejo chokro</em></td><td><em>pitarai bhai</em></td><td><em>sauto</em></td><td>Neela</td></tr>
+<tr><th scope="row">father’s brother’s daughter</th><td><em>kakeji chokri</em></td><td><em>pitarai bahan</em></td><td><em>sauti</em></td><td>Neela</td></tr>
+<tr><th scope="row">father’s sister’s son</th><td><em>fuijo chokro</em></td><td><em>foiyat bhai</em></td><td><em>puphatu</em></td><td>Neela</td></tr>
+<tr><th scope="row">father’s sister’s daughter</th><td><em>fuiji chokri</em></td><td><em>foiyat bahan</em></td><td><em>puphati</em></td><td>Neela</td></tr>
+<tr><th scope="row">mother’s brother’s son</th><td><em>mamejo chokro</em></td><td><em>maulai bhai</em></td><td><em>marotu</em></td><td>Neela</td></tr>
+<tr><th scope="row">mother’s brother’s daughter</th><td><em>mameji chokri</em></td><td><em>maulai bahan</em></td><td><em>maroti</em></td><td>Neela</td></tr>
+<tr><th scope="row">mother’s sister’s son</th><td><em>masijo chokro</em></td><td><em>masiya bhai</em></td><td><em>masatu</em></td><td>Neela</td></tr>
+<tr><th scope="row">mother’s sister’s daughter</th><td><em>masiji chokri</em></td><td><em>masiya bahan</em></td><td><em>masati</em></td><td>Neela</td></tr>
+</tbody>
+</table>
+
+<div class="caption" id="terms-brothers-and-sisters">Brothers and Sisters</div>
+
+<table class="terms" aria-labelledby="terms-brothers-and-sisters">
+<thead><tr><th scope="col">Relative</th><th scope="col">Kutchi</th><th scope="col">Gujarati</th><th scope="col">Sindhi</th><th scope="col">Kutchi sources</th></tr></thead>
+<tbody>
+<tr><th scope="row">brother</th><td><em>bha</em>, <em>bhai</em></td><td><em>bhai</em></td><td><em>bhau</em></td><td>Karani, Ranchhodji, Grierson, Jobanputra, Turner, Neela, Rohra</td></tr>
+<tr><th scope="row">elder brother</th><td><em>vado bhai</em></td><td><em>mota bhai</em></td><td><em>dado</em>, <em>jethu</em></td><td>Neela</td></tr>
+<tr><th scope="row">younger brother</th><td><em>nandho bhai</em></td><td><em>bhai</em></td><td><em>bhau</em></td><td>Neela</td></tr>
+<tr><th scope="row">sister</th><td><em>bhen</em>, <em>bhenar</em>, <em>adhi</em>, <em>bhain</em></td><td><em>bahan</em>, <em>ben</em></td><td><em>bhenu</em></td><td>Karani, Grierson, Jobanputra, Turner, Neela, Rohra</td></tr>
+<tr><th scope="row">elder sister</th><td><em>vadi bhen</em></td><td><em>moti ben</em></td><td><em>dadi</em></td><td>Neela</td></tr>
+<tr><th scope="row">younger sister</th><td><em>nandhi bhen</em></td><td><em>bahan</em></td><td><em>bhenu</em></td><td>Neela</td></tr>
+<tr><th scope="row">brother’s wife</th><td><em>bhabhi</em>, <em>bhojai</em></td><td><em>bhabhi</em>, <em>bhojai</em></td><td><em>bhabhi</em>, <em>bhajai</em></td><td>Ranchhodji, Turner, Neela</td></tr>
+<tr><th scope="row">elder brother’s wife</th><td><em>vadi bhojai</em></td><td><em>bhabhi</em></td><td><em>bhabhi</em></td><td>Neela</td></tr>
+<tr><th scope="row">younger brother’s wife</th><td><em>nandhi bhojai</em></td><td><em>bhojai</em></td><td>not recorded</td><td>Neela</td></tr>
+<tr><th scope="row">sister’s husband</th><td><em>bhenuiyo</em>, <em>banevi</em></td><td><em>banevi</em></td><td><em>bhenivio</em></td><td>Karani, Neela</td></tr>
+<tr><th scope="row">brother’s son</th><td><em>bhatrio</em>, <em>bhatrijo</em>, <em>bhatriyo</em></td><td><em>bhatrijo</em></td><td><em>bhaityo</em></td><td>Karani, Turner, Neela</td></tr>
+<tr><th scope="row">brother’s daughter</th><td><em>bhatriji</em>, <em>bhatray</em></td><td><em>bhatriji</em></td><td><em>bhaiti</em></td><td>Turner, Neela</td></tr>
+<tr><th scope="row">sister’s son</th><td><em>bhanej</em>, <em>bhano</em></td><td><em>bhanej</em></td><td><em>bhanitu</em></td><td>Turner, Neela</td></tr>
+<tr><th scope="row">sister’s daughter</th><td><em>bhanej</em></td><td><em>bhaneji</em></td><td><em>bhaniji</em></td><td>Neela</td></tr>
+</tbody>
+</table>
+
+<div class="caption" id="terms-husband-wife-and-their-parents">Husband, Wife, and Their Parents</div>
+
+<table class="terms" aria-labelledby="terms-husband-wife-and-their-parents">
+<thead><tr><th scope="col">Relative</th><th scope="col">Kutchi</th><th scope="col">Gujarati</th><th scope="col">Sindhi</th><th scope="col">Kutchi sources</th></tr></thead>
+<tbody>
+<tr><th scope="row">husband</th><td><em>gharvaro</em>, <em>vanu</em>, <em>var</em></td><td><em>pati</em>, <em>dhani</em></td><td><em>gharvaro</em>, <em>ghotu</em></td><td>Karani, Neela, Rohra</td></tr>
+<tr><th scope="row">wife</th><td><em>vani</em>, <em>vau</em>, <em>bayri</em></td><td><em>patni</em>, <em>bairi</em></td><td><em>joi</em></td><td>Karani, Jobanputra, Neela, Rohra</td></tr>
+<tr><th scope="row">father-in-law</th><td><em>soro</em>, <em>sauro</em></td><td><em>sasaro</em></td><td><em>sahuro</em></td><td>Karani, Turner, Neela, Rohra</td></tr>
+<tr><th scope="row">mother-in-law</th><td><em>sas</em></td><td><em>sasu</em></td><td><em>sasu</em></td><td>Karani, Ranchhodji, Jobanputra, Turner, Neela, Rohra</td></tr>
+<tr><th scope="row">mother-in-law’s brother</th><td><em>sas-bha</em></td><td>not recorded</td><td>not recorded</td><td>Karani</td></tr>
+<tr><th scope="row">mother-in-law’s mother</th><td><em>sas-ma</em></td><td>not recorded</td><td>not recorded</td><td>Karani</td></tr>
+<tr><th scope="row">spouse’s grandmother</th><td><em>nani-sas</em>, <em>dadima</em></td><td>not recorded</td><td>not recorded</td><td>Neela, Rohra</td></tr>
+</tbody>
+</table>
+
+<div class="caption" id="terms-husbands-brothers-and-sisters">Husband’s Brothers and Sisters</div>
+
+<table class="terms" aria-labelledby="terms-husbands-brothers-and-sisters">
+<thead><tr><th scope="col">Relative</th><th scope="col">Kutchi</th><th scope="col">Gujarati</th><th scope="col">Sindhi</th><th scope="col">Kutchi sources</th></tr></thead>
+<tbody>
+<tr><th scope="row">husband’s elder brother</th><td><em>jeth</em></td><td><em>jyestha</em>, <em>jeth</em></td><td><em>jethu</em></td><td>Turner, Neela, Rohra</td></tr>
+<tr><th scope="row">husband’s elder brother’s wife</th><td><em>jethani</em></td><td><em>jethani</em></td><td><em>jethani</em></td><td>Neela, Rohra</td></tr>
+<tr><th scope="row">husband’s younger brother</th><td><em>der</em></td><td><em>diyar</em></td><td><em>deru</em></td><td>Karani, Neela, Rohra</td></tr>
+<tr><th scope="row">husband’s younger brother’s wife</th><td><em>derani</em></td><td><em>derani</em></td><td><em>derani</em></td><td>Karani, Neela, Rohra</td></tr>
+<tr><th scope="row">husband’s sister</th><td><em>ninan</em></td><td><em>nanan</em></td><td><em>ninan</em></td><td>Karani, Neela</td></tr>
+<tr><th scope="row">husband’s sister’s husband</th><td><em>ninanio</em></td><td><em>nandoi</em></td><td>not recorded</td><td>Karani</td></tr>
+</tbody>
+</table>
+
+<div class="caption" id="terms-wifes-brothers-and-sisters">Wife’s Brothers and Sisters</div>
+
+<table class="terms" aria-labelledby="terms-wifes-brothers-and-sisters">
+<thead><tr><th scope="col">Relative</th><th scope="col">Kutchi</th><th scope="col">Gujarati</th><th scope="col">Sindhi</th><th scope="col">Kutchi sources</th></tr></thead>
+<tbody>
+<tr><th scope="row">wife’s brother</th><td><em>sal</em>, <em>salo</em>, <em>sar</em></td><td><em>salo</em></td><td><em>salo</em></td><td>Karani, Ranchhodji, Turner, Neela</td></tr>
+<tr><th scope="row">wife’s brother’s wife</th><td>not recorded</td><td><em>salaveli</em></td><td>not recorded</td><td></td></tr>
+<tr><th scope="row">wife’s sister</th><td><em>sali</em>, <em>sar</em>, <em>sal</em></td><td><em>sali</em></td><td><em>sali</em></td><td>Ranchhodji, Turner, Neela</td></tr>
+<tr><th scope="row">wife’s sister’s husband</th><td><em>sandhu</em>, <em>sadhu</em></td><td><em>sadu</em></td><td><em>sandhu</em></td><td>Ranchhodji, Turner, Neela</td></tr>
+</tbody>
+</table>
+
+<div class="caption" id="terms-children-and-grandchildren">Children and Grandchildren</div>
+
+<table class="terms" aria-labelledby="terms-children-and-grandchildren">
+<thead><tr><th scope="col">Relative</th><th scope="col">Kutchi</th><th scope="col">Gujarati</th><th scope="col">Sindhi</th><th scope="col">Kutchi sources</th></tr></thead>
+<tbody>
+<tr><th scope="row">son</th><td><em>putar</em>, <em>put</em>, <em>ningaro</em>, <em>putra</em></td><td><em>dikro</em>, <em>beto</em></td><td><em>putu</em></td><td>Karani, Ranchhodji, Grierson, Turner, Neela, Rohra</td></tr>
+<tr><th scope="row">daughter</th><td><em>dhi</em>, <em>niyani</em></td><td><em>dikri</em>, <em>beti</em></td><td><em>dhia</em>, <em>niani</em></td><td>Karani, Ranchhodji, Grierson, Turner, Neela, Rohra</td></tr>
+<tr><th scope="row">son’s wife</th><td><em>no</em>, <em>vau</em></td><td><em>vahu</em></td><td><em>nuha</em></td><td>Karani, Ranchhodji, Jobanputra, Turner, Neela, Rohra</td></tr>
+<tr><th scope="row">daughter’s husband</th><td><em>jamai</em></td><td><em>jamai</em></td><td><em>jato</em>, <em>niano</em></td><td>Neela, Rohra</td></tr>
+<tr><th scope="row">son’s son</th><td><em>potro</em></td><td><em>pautra</em></td><td><em>poto</em></td><td>Karani, Turner, Neela</td></tr>
+<tr><th scope="row">son’s daughter</th><td><em>potri</em></td><td>not recorded</td><td>not recorded</td><td>Turner, Neela</td></tr>
+<tr><th scope="row">daughter’s son</th><td><em>doitro</em></td><td><em>dohitra</em></td><td><em>dohitro</em></td><td>Neela</td></tr>
+<tr><th scope="row">daughter’s daughter</th><td><em>doitri</em></td><td>not recorded</td><td>not recorded</td><td>Neela</td></tr>
+<tr><th scope="row">child’s father-in-law</th><td><em>viyai</em>, <em>vevai</em></td><td><em>vevai</em></td><td><em>senu</em></td><td>Karani, Neela</td></tr>
+<tr><th scope="row">child’s mother-in-law</th><td><em>viyan</em>, <em>vevan</em></td><td><em>vevan</em></td><td><em>seni</em></td><td>Karani, Neela</td></tr>
+</tbody>
+</table>
+
+<div class="caption" id="terms-second-marriages">Second Marriages</div>
+
+<table class="terms" aria-labelledby="terms-second-marriages">
+<thead><tr><th scope="col">Relative</th><th scope="col">Kutchi</th><th scope="col">Gujarati</th><th scope="col">Sindhi</th><th scope="col">Kutchi sources</th></tr></thead>
+<tbody>
+<tr><th scope="row">stepmother</th><td><em>matrai</em></td><td>not recorded</td><td>not recorded</td><td>Turner</td></tr>
+<tr><th scope="row">step- (of any relative)</th><td><em>ormai</em>, <em>orman</em>, <em>matrai</em></td><td>not recorded</td><td>not recorded</td><td>Karani, Ranchhodji, Neela</td></tr>
+<tr><th scope="row">stepson who came with his mother</th><td><em>angario</em></td><td>not recorded</td><td>not recorded</td><td>Karani</td></tr>
+<tr><th scope="row">co-wife</th><td><em>sokh</em>, <em>saunkh</em></td><td>not recorded</td><td>not recorded</td><td>Turner, Neela</td></tr>
+</tbody>
+</table>
 
 </div>
 
