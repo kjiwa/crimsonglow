@@ -87,8 +87,10 @@ PLAYWRIGHT_MODULE=/path/to/node_modules/playwright/index.mjs \
 ```
 
 A post's front matter holds `title`, `description` and, optionally, `repo`: a GitHub `owner/name`
-that the post links as its source. A tool in `_tools/` is a page that does something rather than a
-write-up; it takes `title`, `description` and `date`, and the home page lists it under `tools/`.
+that the post links as its source. A post whose figures are drawn by the site's stylesheet sets
+`feed.excerpt_only`, so the feed carries its description and not the unstyled figures. A tool in
+`_tools/` is a page that does something rather than a write-up; it takes `title`, `description` and
+`date`, and the home page lists it under `tools/`.
 
 ## Infrastructure
 

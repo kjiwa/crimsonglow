@@ -4,6 +4,8 @@ description: >-
   Kutchi kinship terms from seven printed sources, beside their Gujarati and
   Sindhi neighbours: a word for each uncle and aunt, no printed word for a
   cousin, and what my family says.
+feed:
+  excerpt_only: true
 ---
 Growing up in Canada, I found it easier to say "aunt," "uncle," and "cousin" than to use Kutchi words. Kutchi terms change depending on which side of the family the person is on, whether the link runs through a brother or a sister, and sometimes whether that brother is older or younger.
 
