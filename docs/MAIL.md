@@ -58,11 +58,14 @@ script (a second script would replace it):
 
 ```sieve
 require ["fileinto", "mailbox"];
-if header :contains "subject" "Report Domain: crimsonglow.ca" {
+if header :matches "subject" "*Report Domain:*crimsonglow.ca*" {
   fileinto :create "DMARC";
   stop;
 }
 ```
+
+The wildcards are there because reporters decorate the subject: Amazon SES writes
+`Report Domain: {crimsonglow.ca}`.
 
 The DMARC tab reads that folder: the last 30 days of reports by report date, the newest 200 messages
 at most. It totals messages that passed DMARC, lists each sending IP with its DKIM, SPF and DMARC
