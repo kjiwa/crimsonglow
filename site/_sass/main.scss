@@ -701,8 +701,28 @@ h4:hover .heading-anchor,
   width: 100%;
 }
 
-.terms td {
+.terms td,
+.terms tbody th {
   vertical-align: top;
+}
+
+// The relative a row is about stays in view as the region scrolls sideways. The header band is painted on the
+// row group, so the cell that stays paints its own. Its edge is a shadow, which moves with the cell where a
+// collapsed border would not, and shows that a column cut short is passing under it.
+.terms tbody th,
+.terms thead th:first-child {
+  box-shadow: inset -1px 0 0 var(--color-rule);
+  left: 0;
+  position: sticky;
+}
+
+.terms tbody th {
+  background-color: var(--color-canvas);
+  font-weight: 400;
+}
+
+.terms thead th:first-child {
+  background-color: var(--color-table-head-bg);
 }
 
 // A caption in a scroll region names the table under it, and stays in view as the region scrolls sideways.
