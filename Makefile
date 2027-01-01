@@ -13,6 +13,11 @@ PROOFER_FLAGS = --no-enforce-https \
   --swap-urls '^https\://crimsonglow\.ca:' \
   --ignore-urls '/^\/$$/'
 
+# Without a UTF-8 locale Ruby reads files as US-ASCII; html-proofer then drops
+# every file with a warning and still exits 0. -E pins the encoding without
+# depending on which locale names the host has installed.
+PROOFER = RUBYOPT=-Eutf-8 bundle exec htmlproofer
+
 # --enforce-https is off: it's a scheme check on link text, not a network
 # request, so it fires even under --disable-external. Several posts predate
 # HTTPS being universal and link to http:// resources as written; that's a
@@ -20,7 +25,7 @@ PROOFER_FLAGS = --no-enforce-https \
 # redirects) is covered separately by the weekly link-check workflow.
 check: build
 	scripts/check-redirects.sh
-	cd $(SITE) && bundle exec htmlproofer ./_site --disable-external $(PROOFER_FLAGS)
+	cd $(SITE) && $(PROOFER) ./_site --disable-external $(PROOFER_FLAGS)
 
 check-live:
 	scripts/check-headers.sh
@@ -34,7 +39,7 @@ check-live:
 # links, which fail intermittently for reasons unrelated to this repo and must
 # never block a build.
 link-check: build
-	cd $(SITE) && bundle exec htmlproofer ./_site $(PROOFER_FLAGS) --ignore-status-codes "429,999"
+	cd $(SITE) && $(PROOFER) ./_site $(PROOFER_FLAGS) --ignore-status-codes "429,999"
 
 lint:
 	shellcheck -x -P SCRIPTDIR scripts/*.sh
