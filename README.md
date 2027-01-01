@@ -78,7 +78,7 @@ In a shell, quote it or prefix it (`cd "./~kjiwa"`): a bare `~kjiwa` expands to 
 [`serve.rb`](https://github.com/jekyll/jekyll/blob/main/lib/jekyll/commands/serve.rb)), so
 `/~kjiwa/` would always 404.
 
-To screenshot seven pages at phone, tablet, laptop, desktop and wide (1920px) widths in light and
+To screenshot eight pages at phone, tablet, laptop, desktop and wide (1920px) widths in light and
 dark under the production CSP, with [Playwright](https://playwright.dev) and a built site:
 
 ```sh
