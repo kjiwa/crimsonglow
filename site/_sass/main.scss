@@ -306,7 +306,7 @@ h4:hover .heading-anchor,
   opacity: 1;
 }
 
-@media (hover: none) {
+@media (hover: none), (pointer: coarse) {
   .heading-anchor {
     opacity: 1;
   }
@@ -1051,10 +1051,15 @@ table.dos-boot-sector-parameters tbody tr td:first-child {
   }
 
   .heading-anchor {
+    justify-content: flex-end;
     margin-block: calc((var(--line-height-tight) * 1em - var(--target-size)) / 2);
+    // The box reaches back over the heading's last letters, so the mark takes no more of the line than its glyph.
+    margin-inline-start: calc(0.4em + 1ch - var(--target-size));
+    min-inline-size: var(--target-size);
   }
 
-  .copy-button {
+  .copy-button,
+  .skip-link {
     min-block-size: var(--target-size);
   }
 

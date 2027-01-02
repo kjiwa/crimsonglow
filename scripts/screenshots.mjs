@@ -113,8 +113,8 @@ async function contentsProblems(page) {
   });
 }
 
-// Every control a finger must hit, on a touch device, is at least MIN_TARGET tall. A link inline
-// in running prose is exempt, but a heading anchor is not.
+// Every control a finger must hit, on a touch device, is at least MIN_TARGET wide and tall, the skip link
+// above the page included. A link inline in running prose is exempt, but a heading anchor is not.
 function targetProblems(minimum) {
   const found = [];
   for (const details of document.querySelectorAll("details")) details.open = true;
@@ -124,8 +124,10 @@ function targetProblems(minimum) {
     const inProse = el.tagName === "A" && style.display === "inline" && !el.matches(".heading-anchor");
     if (inProse || style.visibility === "hidden") continue;
     const box = el.getBoundingClientRect();
-    if (box.width <= 1 || box.height <= 1 || box.bottom <= 0) continue;
-    if (box.height < minimum) found.push(`${el.tagName.toLowerCase()}.${el.className} "${el.textContent.trim().slice(0, 20)}" is ${Math.round(box.height)}px tall`);
+    if (box.width <= 1 || box.height <= 1) continue;
+    if (box.width < minimum || box.height < minimum) {
+      found.push(`${el.tagName.toLowerCase()}.${el.className} "${el.textContent.trim().slice(0, 20)}" is ${box.width.toFixed(1)}x${box.height.toFixed(1)}px`);
+    }
   }
   return found;
 }
