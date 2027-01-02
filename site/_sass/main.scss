@@ -944,6 +944,39 @@ h4:hover .heading-anchor,
   stroke: var(--color-kin-cousin);
 }
 
+// The map: land on the canvas, the national boundary across it, and a dot for a town.
+.kin .kin-land {
+  fill: var(--color-surface);
+  stroke: var(--color-text-muted);
+  stroke-linejoin: round;
+  stroke-width: 0.75;
+}
+
+.kin .kin-border {
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-dasharray: 3 2.5;
+  stroke-width: 1;
+}
+
+.kin .kin-place {
+  fill: var(--color-text-primary);
+}
+
+.kin .kin-leader {
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 0.75;
+}
+
+// A name on the map clears the coast and the boundary under it.
+.kin-map text {
+  paint-order: stroke;
+  stroke: var(--color-canvas);
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
 // A bar of shares is one ink: the three hues name English words.
 .kin .kin-bar {
   fill: var(--color-text-muted);
