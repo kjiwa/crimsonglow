@@ -873,6 +873,11 @@ h4:hover .heading-anchor,
   display: block;
 }
 
+// A kinship chart is drawn twice: wide for a screen, and to the proportions of a page for print.
+.kin-page {
+  display: none;
+}
+
 .kin {
   display: block;
   height: auto;
@@ -1064,7 +1069,8 @@ table.dos-boot-sector-parameters tbody tr td:first-child {
 // Firefox moves a grid row that does not fit to the next page whole, and honours break-inside: avoid but neither
 // break-before nor break-after: avoid. So the article prints as a block, a figure holds its caption, and a heading or
 // a caption above its block reserves room beneath itself that it gives back, which takes it to the next page with
-// what it names. A code listing is a figure too, and one that must break.
+// what it names. A code listing is a figure too, and one that must break. A chart is too wide for the column, so its
+// page arrangement prints turned on a page of its own.
 @media print {
   body > header,
   .rail,
@@ -1118,6 +1124,41 @@ table.dos-boot-sector-parameters tbody tr td:first-child {
 
   .table-scroll {
     overflow-x: visible;
+  }
+
+  .screen-only,
+  .kin-chart > .kin-figure {
+    display: none;
+  }
+
+  .kin-chart {
+    break-after: page;
+    break-before: page;
+    height: 100vh;
+  }
+
+  .kin-page {
+    display: block;
+    height: 100vh;
+  }
+
+  // The whole sheet, which is wider than the column on landscape paper.
+  .kin-page > .kin {
+    height: 100vh;
+    margin: 0 0 0 calc(50% - 50vw);
+    max-width: none;
+    width: 100vw;
+  }
+}
+
+// On portrait paper the drawing's top goes to the page's left edge.
+@media print and (orientation: portrait) {
+  .kin-page > .kin {
+    height: 100vw;
+    margin: 0;
+    transform: translateY(100vh) rotate(-90deg);
+    transform-origin: top left;
+    width: 100vh;
   }
 }
 
