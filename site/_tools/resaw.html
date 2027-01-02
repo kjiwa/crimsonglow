@@ -172,9 +172,9 @@ def smallest_stack(stock, piece, kerf):
 <p>Here, <code>pow(x, -1, modulus)</code> is the inverse of <var>x</var>, and
 <code>or modulus</code> replaces a remainder of 0, since a stack has at least one piece.</p>
 
-<p>A stack with a given number of boards needs no congruence. A stack of <var>n</var> boards holds
-<code>floor((stock × n + kerf) / (piece + kerf))</code> pieces. If anything is left after them, one
-more cut frees the last piece: up to a kerf of what is left becomes sawdust, and the rest is an
-offcut thinner than a piece.</p>
+<p>A stack with a given number of boards needs no congruence. Its <var>n</var> boards hold
+<code>floor((stock × n + kerf) / (piece + kerf))</code> pieces. If anything is left after the last
+piece, one more cut frees it: up to a kerf becomes sawdust, and the rest is an offcut. A stack too
+thin for one piece is all offcut.</p>
 
 <script type="module" src="{{ site.home }}/assets/resaw-form.js?v={{ site.time | date: '%s' }}"></script>
