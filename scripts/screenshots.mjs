@@ -3,7 +3,7 @@
 // and asserts overflow, touch target size, empty landmarks, the contents tab stop,
 // focusable scroll regions, unbroken table values, even rows of fields, the theme-color meta, Enter in the resaw form
 // and the byline of a dated page. A print pass then asserts that each page drops its navigation, prints its address,
-// keeps a figure with its caption and clips nothing.
+// keeps a figure with its caption, clips nothing and prints no drawing's type too small to read.
 //
 // usage: PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs \
 //        node scripts/screenshots.mjs <built-site-dir> <out-dir>
@@ -39,6 +39,8 @@ const SCHEMES = ["light", "dark"];
 const PAPER = { width: 697, height: 1026 };
 const UNDATED = ["home", "notfound"];
 const MIN_TARGET = 44;
+// The smallest type a drawing may print, in CSS pixels: 5.6 points.
+const MIN_PRINT_TYPE = 7.5;
 const MIME = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript",
   ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2",
@@ -233,6 +235,22 @@ function printProblems(address) {
   return found;
 }
 
+// A drawing shrinks to fit the paper, taking its words with it. Its scale is read off the screen transform, so a
+// turned drawing measures as an upright one does.
+function smallTypeProblems(minimum) {
+  const found = [];
+  for (const svg of document.querySelectorAll("svg.kin")) {
+    if (!svg.getClientRects().length) continue;
+    const sizes = [...svg.querySelectorAll("text")].map((text) => {
+      const { a, b } = text.getScreenCTM();
+      return parseFloat(getComputedStyle(text).fontSize) * Math.hypot(a, b);
+    });
+    const smallest = Math.min(...sizes);
+    if (smallest < minimum) found.push(`"${svg.ariaLabel.split(".")[0]}" prints type at ${smallest.toFixed(1)}px`);
+  }
+  return found;
+}
+
 function report(label, messages) {
   problems += 1;
   console.error(`${label}:`, messages);
@@ -330,6 +348,7 @@ for (const [name, path] of Object.entries(PAGES)) {
   const { context, page, messages } = await openPage(name, path, { viewport: PAPER });
   await page.emulateMedia({ media: "print" });
   messages.push(...(await page.evaluate(printProblems, dated ? host + path : null)));
+  messages.push(...(await page.evaluate(smallTypeProblems, MIN_PRINT_TYPE)));
   if (messages.length) report(`${name} print`, messages);
   await context.close();
 }

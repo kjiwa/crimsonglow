@@ -79,7 +79,7 @@ In a shell, quote it or prefix it (`cd "./~kjiwa"`): a bare `~kjiwa` expands to 
 `/~kjiwa/` would always 404.
 
 To screenshot eight pages at phone, tablet, laptop, desktop and wide (1920px) widths in light and
-dark under the production CSP, and to check how each page prints, with
+dark under the production CSP, and to check how each page prints, down to the size of a drawing's type, with
 [Playwright](https://playwright.dev) and a built site:
 
 ```sh
