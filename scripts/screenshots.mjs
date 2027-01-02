@@ -1,7 +1,9 @@
 // Screenshots every key page at six viewports in light and dark,
 // enforcing the production CSP so script/style regressions surface as console errors,
 // and asserts overflow, touch target size, empty landmarks, the contents tab stop,
-// focusable scroll regions, unbroken table values, even rows of fields, the theme-color meta and Enter in the resaw form.
+// focusable scroll regions, unbroken table values, even rows of fields, the theme-color meta, Enter in the resaw form
+// and the byline of a dated page. A print pass then asserts that each page drops its navigation, prints its address,
+// keeps a figure with its caption and clips nothing.
 //
 // usage: PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs \
 //        node scripts/screenshots.mjs <built-site-dir> <out-dir>
@@ -33,6 +35,9 @@ const VIEWPORTS = {
   wide: { width: 1920, height: 1080 },
 };
 const SCHEMES = ["light", "dark"];
+// A4 paper less half-inch margins, in CSS pixels: narrower than Letter, so what fits here fits both.
+const PAPER = { width: 697, height: 1026 };
+const UNDATED = ["home", "notfound"];
 const MIN_TARGET = 44;
 const MIME = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript",
@@ -42,6 +47,10 @@ const MIME = {
 
 const csp = readFileSync(new URL("../terraform/cloudfront.tf", import.meta.url), "utf8")
   .match(/content_security_policy\s*=\s*"([^"]+)"/)[1];
+
+const config = readFileSync(new URL("../site/_config.yml", import.meta.url), "utf8");
+const author = config.match(/^author:\n\s+name: (.+)$/m)[1];
+const host = config.match(/^url: "https:\/\/(.+)"$/m)[1];
 
 function resolveFile(urlPath) {
   const clean = normalize(decodeURIComponent(urlPath.split("?")[0])).replace(/^(\.\.[/\\])+/, "");
@@ -190,6 +199,40 @@ async function resawEnterProblems(page) {
   return submits ? [`Enter in a resaw field submitted the form ${submits} time(s)`] : [];
 }
 
+function bylineProblems(author) {
+  const byline = document.querySelector("article .byline");
+  return byline?.innerText.includes(author) ? [] : [`no byline naming ${author}`];
+}
+
+// What the print rules in main.scss are there for.
+function printProblems(address) {
+  const found = [];
+  const navigation = "body > header, .rail, .toc-rail, .site-footer, .heading-anchor, .copy-button, .skip-link";
+  for (const el of document.querySelectorAll(navigation)) {
+    if (el.getClientRects().length) found.push(`${el.tagName.toLowerCase()}.${el.className} prints`);
+  }
+  const display = getComputedStyle(document.querySelector("article")).display;
+  if (display !== "block") found.push(`article prints as ${display}, which Firefox breaks only between rows`);
+  if (address && !document.querySelector("article .byline")?.innerText.includes(address)) {
+    found.push(`the byline does not print ${address}`);
+  }
+  const loose = [...document.querySelectorAll(".content :is(svg, .kin-figure) + .caption")].filter(
+    (caption) => !caption.closest("figure")
+  );
+  if (loose.length) found.push(`${loose.length} caption(s) under a drawing outside a figure`);
+  const whole = ".content :is(figure:not(.highlight), .derivation, tr, h2, h3, h4, h5)";
+  const breakable = [...document.querySelectorAll(whole)].filter((el) => getComputedStyle(el).breakInside !== "avoid");
+  if (breakable.length) found.push(`${breakable.length} figure(s), derivation(s), row(s) or heading(s) may break inside`);
+  const unbreakable = [...document.querySelectorAll(".content figure.highlight")].filter(
+    (el) => getComputedStyle(el).breakInside === "avoid"
+  );
+  if (unbreakable.length) found.push(`${unbreakable.length} code listing(s) cannot break, so each leaves its page`);
+  for (const el of document.querySelectorAll(".content :is(pre, .derivation), .table-scroll")) {
+    if (el.scrollWidth > el.clientWidth) found.push(`${el.tagName.toLowerCase()}.${el.className} is clipped`);
+  }
+  return found;
+}
+
 function report(label, messages) {
   problems += 1;
   console.error(`${label}:`, messages);
@@ -197,6 +240,22 @@ function report(label, messages) {
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
 const browser = await chromium.launch();
+
+// A page of the site in a context of its own, with its console errors collected into messages.
+async function openPage(name, path, options) {
+  const context = await browser.newContext(options);
+  await serveSite(context);
+  const page = await context.newPage();
+  const messages = [];
+  page.on(
+    "console",
+    (m) => m.type() === "error" && !(name === "slides" && GOOGLE_FRAME.test(m.text())) && messages.push(m.text())
+  );
+  page.on("pageerror", (e) => messages.push(String(e)));
+  await page.goto(base + path, { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.ready);
+  return { context, page, messages };
+}
 mkdirSync(outDir, { recursive: true });
 
 let problems = 0;
@@ -205,24 +264,15 @@ for (const [name, path] of Object.entries(PAGES)) {
     report(name, [`${path} is missing from the build`]);
     continue;
   }
+  const dated = !UNDATED.includes(name);
   for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
     for (const scheme of SCHEMES) {
       const { touch, ...size } = viewport;
-      const context = await browser.newContext({
+      const { context, page, messages } = await openPage(name, path, {
         viewport: size,
         colorScheme: scheme,
         ...(touch && { hasTouch: true, isMobile: true }),
       });
-      await serveSite(context);
-      const page = await context.newPage();
-      const messages = [];
-      page.on(
-        "console",
-        (m) => m.type() === "error" && !(name === "slides" && GOOGLE_FRAME.test(m.text())) && messages.push(m.text())
-      );
-      page.on("pageerror", (e) => messages.push(String(e)));
-      await page.goto(base + path, { waitUntil: "load" });
-      await page.evaluate(() => document.fonts.ready);
       messages.push(...(await contentsProblems(page)));
       await page.evaluate(async () => {
         for (let y = 0; y < document.body.scrollHeight; y += innerHeight) {
@@ -268,6 +318,7 @@ for (const [name, path] of Object.entries(PAGES)) {
         messages.push(...(await page.evaluate(unevenFieldProblems)));
       }
       messages.push(...(await page.evaluate(themeColorProblems)));
+      if (dated) messages.push(...(await page.evaluate(bylineProblems, author)));
       await page.screenshot({ path: join(outDir, `${name}-${vpName}-${scheme}.png`), fullPage: true });
       // These two change the page, so they follow the screenshot.
       if (touch) messages.push(...(await page.evaluate(targetProblems, MIN_TARGET)));
@@ -276,6 +327,11 @@ for (const [name, path] of Object.entries(PAGES)) {
       await context.close();
     }
   }
+  const { context, page, messages } = await openPage(name, path, { viewport: PAPER });
+  await page.emulateMedia({ media: "print" });
+  messages.push(...(await page.evaluate(printProblems, dated ? host + path : null)));
+  if (messages.length) report(`${name} print`, messages);
+  await context.close();
 }
 await browser.close();
 console.log(problems ? `${problems} page(s) with problems` : "no problems");
