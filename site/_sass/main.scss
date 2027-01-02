@@ -1142,11 +1142,20 @@ table.dos-boot-sector-parameters tbody tr td:first-child {
     height: 100vh;
   }
 
-  // The drawing's top goes to the page's left edge.
+  // The whole sheet, which is wider than the column on landscape paper.
+  .kin-page > .kin {
+    height: 100vh;
+    margin: 0 0 0 calc(50% - 50vw);
+    max-width: none;
+    width: 100vw;
+  }
+}
+
+// On portrait paper the drawing's top goes to the page's left edge.
+@media print and (orientation: portrait) {
   .kin-page > .kin {
     height: 100vw;
     margin: 0;
-    max-width: none;
     transform: translateY(100vh) rotate(-90deg);
     transform-origin: top left;
     width: 100vh;

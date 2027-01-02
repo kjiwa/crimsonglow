@@ -2,7 +2,7 @@
 // enforcing the production CSP so script/style regressions surface as console errors,
 // and asserts overflow, touch target size, empty landmarks, the contents tab stop,
 // focusable scroll regions, unbroken table values, even rows of fields, the theme-color meta, Enter in the resaw form
-// and the byline of a dated page. A print pass then asserts that each page drops its navigation, prints its address,
+// and the byline of a dated page. A print pass in both orientations then asserts that each page drops its navigation, prints its address,
 // keeps a figure with its caption, clips nothing and prints no drawing's type too small to read.
 //
 // usage: PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs \
@@ -37,6 +37,7 @@ const VIEWPORTS = {
 const SCHEMES = ["light", "dark"];
 // A4 paper less half-inch margins, in CSS pixels: narrower than Letter, so what fits here fits both.
 const PAPER = { width: 697, height: 1026 };
+const SHEETS = { portrait: PAPER, landscape: { width: PAPER.height, height: PAPER.width } };
 const UNDATED = ["home", "notfound"];
 const MIN_TARGET = 44;
 // The smallest type a drawing may print, in CSS pixels: 5.6 points.
@@ -222,6 +223,10 @@ function printProblems(address) {
     (caption) => !caption.closest("figure")
   );
   if (loose.length) found.push(`${loose.length} caption(s) under a drawing outside a figure`);
+  const unprinted = [...document.querySelectorAll(".content .kin-chart")].filter(
+    (chart) => [...chart.querySelectorAll("svg.kin")].filter((svg) => svg.getClientRects().length).length !== 1
+  );
+  if (unprinted.length) found.push(`${unprinted.length} chart(s) do not print exactly one drawing`);
   const whole = ".content :is(figure:not(.highlight), .derivation, tr, h2, h3, h4, h5)";
   const breakable = [...document.querySelectorAll(whole)].filter((el) => getComputedStyle(el).breakInside !== "avoid");
   if (breakable.length) found.push(`${breakable.length} figure(s), derivation(s), row(s) or heading(s) may break inside`);
@@ -345,12 +350,14 @@ for (const [name, path] of Object.entries(PAGES)) {
       await context.close();
     }
   }
-  const { context, page, messages } = await openPage(name, path, { viewport: PAPER });
-  await page.emulateMedia({ media: "print" });
-  messages.push(...(await page.evaluate(printProblems, dated ? host + path : null)));
-  messages.push(...(await page.evaluate(smallTypeProblems, MIN_PRINT_TYPE)));
-  if (messages.length) report(`${name} print`, messages);
-  await context.close();
+  for (const [orientation, viewport] of Object.entries(SHEETS)) {
+    const { context, page, messages } = await openPage(name, path, { viewport });
+    await page.emulateMedia({ media: "print" });
+    messages.push(...(await page.evaluate(printProblems, dated ? host + path : null)));
+    messages.push(...(await page.evaluate(smallTypeProblems, MIN_PRINT_TYPE)));
+    if (messages.length) report(`${name} print ${orientation}`, messages);
+    await context.close();
+  }
 }
 await browser.close();
 console.log(problems ? `${problems} page(s) with problems` : "no problems");
