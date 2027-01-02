@@ -982,9 +982,15 @@ h4:hover .heading-anchor,
   stroke-width: 3;
 }
 
-// A bar of shares is one ink: the three hues name English words.
-.kin .kin-bar {
-  fill: var(--color-text-muted);
+// A neighbour language's share of a bar. The three hues above name English words, so these are two others.
+.kin .kin-sindhi {
+  fill: var(--color-kin-sindhi);
+  stroke: var(--color-kin-sindhi);
+}
+
+.kin .kin-gujarati {
+  fill: var(--color-kin-gujarati);
+  stroke: var(--color-kin-gujarati);
 }
 
 .kin .kin-empty {
