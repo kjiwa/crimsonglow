@@ -946,7 +946,7 @@ h4:hover .heading-anchor,
 
 // The map: land on the canvas, the national boundary across it, and a dot for a town.
 .kin .kin-land {
-  fill: var(--color-surface);
+  fill: var(--color-rule);
   stroke: var(--color-text-muted);
   stroke-linejoin: round;
   stroke-width: 0.75;
