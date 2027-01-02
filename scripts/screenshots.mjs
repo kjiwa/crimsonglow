@@ -35,8 +35,8 @@ const VIEWPORTS = {
   wide: { width: 1920, height: 1080 },
 };
 const SCHEMES = ["light", "dark"];
-// Letter paper less half-inch margins, in CSS pixels.
-const PAPER = { width: 720, height: 960 };
+// A4 paper less half-inch margins, in CSS pixels: narrower than Letter, so what fits here fits both.
+const PAPER = { width: 697, height: 1026 };
 const UNDATED = ["home", "notfound"];
 const MIN_TARGET = 44;
 const MIME = {
@@ -227,7 +227,7 @@ function printProblems(address) {
     (el) => getComputedStyle(el).breakInside === "avoid"
   );
   if (unbreakable.length) found.push(`${unbreakable.length} code listing(s) cannot break, so each leaves its page`);
-  for (const el of document.querySelectorAll(".content pre, .table-scroll")) {
+  for (const el of document.querySelectorAll(".content :is(pre, .derivation), .table-scroll")) {
     if (el.scrollWidth > el.clientWidth) found.push(`${el.tagName.toLowerCase()}.${el.className} is clipped`);
   }
   return found;
