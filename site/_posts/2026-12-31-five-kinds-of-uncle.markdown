@@ -300,7 +300,7 @@ The seven printed sources of the Kutchi words are these, the main one first and 
 - Rohra (1965): a study of the Kutchi of Mandvi, a port in Kutch.
 - Neela (1977): a study of the Kutchi of the Halai Bhatias, a community from Jamnagar, in Saurashtra, and the only source with phrases for cousins.
 
-Karani's dictionary and Ranchhodji's word list are online only as scans, and I do not read Gujarati script. Three AI models read every page of entries, 9,121 in Karani's dictionary and 1,206 in Ranchhodji's word list. Two of the models are from one maker. An entry counts as agreed when two models from different makers give the same reading: 72% of Karani's entries and 74% of Ranchhodji's.
+Karani's dictionary and Ranchhodji's word list are in Gujarati script, which I do not read. Three AI models read every scanned page of entries, 9,121 in Karani's dictionary and 1,206 in Ranchhodji's word list. Two of the models are from one maker. An entry counts as agreed when two models from different makers give the same reading: 72% of Karani's entries and 74% of Ranchhodji's.
 The tool that does this is [variorum](https://github.com/kjiwa/variorum).
 
 Every word this post takes from those two books has an agreed reading, with two exceptions, where the two models from one maker gave one reading and the third gave another. For a father's sister's husband they read *fuo* and *fua*. The post gives both, and Neela has *fua*. For a sister they read *bhen* and *bhenu*. The post gives *bhen*, which Grierson, Jobanpotra, and Neela print. What the post says of Karani's preface rests on one model's reading alone.
